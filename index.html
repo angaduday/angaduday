@@ -52,6 +52,9 @@
   gtag('config', 'G-2QTV6FM38H');
 </script>
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 @font-face {
   font-family: 'Brownist';
@@ -81,7 +84,8 @@
     --sage:      #81B29A;
     --warm-gray: #8D99AE;
     --deep:      #1A1B2E;
-    --font-body: 'TrashHand', cursive;
+    --font-body: 'Outfit', sans-serif;
+    --font-title: 'Bebas Neue', sans-serif;
     --font-hand: 'Brownist', cursive;
     --hand-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
     --cursor-play: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpolygon points='6,4 6,20 20,12' fill='%23E07A5F' stroke='%232B2D42' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 4 12, pointer;
@@ -1228,9 +1232,8 @@
   .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.6s ease, transform 0.6s ease; }
   .reveal.visible { opacity: 1; transform: none; }
 
-  /* ---- HANDWRITTEN TYPE: Brownist for headings, TrashHand for everything else ---- */
-  .loader-name, .hero-name, .section-title, .contact-heading, .credit-title,
-  .track-title, .feature-title, .svc-name, .sl-name {
+  /* ---- TYPE: Brownist for hero + section headers, Bebas Neue for titles, Outfit for body ---- */
+  .loader-name, .hero-name, .section-title, .contact-heading {
     font-family: var(--font-hand);
     font-weight: 700;
     letter-spacing: 0.04em;
@@ -1334,6 +1337,37 @@
     .ig-card { max-width: 100%; }
     footer { padding: 0 20px 24px; }
   }
+
+  /* ---- TYPE RESET: original Outfit/Bebas sizing, whimsical only on hero + section headers ---- */
+  .credit-title, .track-title, .feature-title, .svc-name, .sl-name {
+    font-family: var(--font-title); font-weight: 400; letter-spacing: 0.03em;
+  }
+  .credit-title  { font-size: 24px; }
+  .track-title   { font-size: 22px; }
+  .feature-title { font-size: 26px; }
+  .svc-name      { font-size: 26px; }
+  .sl-name       { font-size: 22px; }
+  body { font-size: 16px; }
+  .nav-links a { font-size: 13px; }
+  .hero-tag { font-size: 13px; }
+  .hero-bio { font-size: 18px; }
+  .hero-cta { font-size: 14px; }
+  .section-label { font-size: 12px; }
+  .section-subtitle { font-size: 18px; }
+  .credit-platform { font-size: 12px; }
+  .credit-role { font-size: 15px; }
+  .ad-tag { font-size: 13px; }
+  .video-label { font-size: 15px; }
+  .yt-playlist-link { font-size: 14px; }
+  .track-sub { font-size: 14px; }
+  .feature-meta { font-size: 14px; }
+  .svc-desc { font-size: 16px; }
+  .contact-bio { font-size: 17px; }
+  .contact-form input, .contact-form textarea { font-size: 15px; }
+  .contact-form button, .btn-coral { font-size: 14px; }
+  .form-success { font-size: 13px; }
+  .footer-copy { font-size: 13px; }
+  @media (max-width: 600px) { .hero-bio { font-size: 16px; } }
 </style>
 </head>
 <body>
