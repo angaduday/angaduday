@@ -128,7 +128,6 @@
     pointer-events: none;
     z-index: 0;
   }
-  #audio .margin-doodles { z-index: 2; }
   .margin-doodles svg {
     position: absolute;
     overflow: visible;
@@ -2071,9 +2070,9 @@ const MARGIN_ZONES = [
   { sel: '#hero',          tone: 'light', count: 6 },
   { sel: '#credits',       tone: 'dark',  count: 7 },
   { sel: '.section-blend', tone: 'mixed', count: 4 },
-  { sel: '#samples',       tone: 'light', count: 8,  scatter: true },
+  { sel: '#samples',       tone: 'light', count: 14, scatter: true },
   { sel: '.musical-rest',  tone: 'mixed', count: 4 },
-  { sel: '#audio',         tone: 'light', count: 22, scatter: true },
+  { sel: '#audio',         tone: 'light', count: 64, scatter: true, drift: 0.4 },
   { sel: '#services',      tone: 'light', count: 7 },
   { sel: '#contact',       tone: 'dark',  count: 5 },
 ];
@@ -2083,27 +2082,26 @@ const MARGIN_COLORS = {
   mixed: ['#E07A5F', '#81B29A'],
 };
 
-// Collect bounding rects of child elements to avoid overlapping
+// Boxes (px, relative to host) that doodles must stay clear of
 function getObstacles(host) {
   const hostRect = host.getBoundingClientRect();
-  const obstacles = [];
-  host.querySelectorAll('.track-card, .audio-group, .section-head, .services-grid, .sample-card, .credits-grid').forEach(el => {
-    const r = el.getBoundingClientRect();
-    obstacles.push({
-      left:   ((r.left - hostRect.left) / hostRect.width * 100) - 2,
-      right:  ((r.right - hostRect.left) / hostRect.width * 100) + 2,
-      top:    ((r.top - hostRect.top) / host.offsetHeight * 100) - 1.5,
-      bottom: ((r.bottom - hostRect.top) / host.offsetHeight * 100) + 1.5,
-    });
+  const boxes = [];
+  const add = (el, r, pad) => {
+    // ignore the slide-in offset of blocks that have not been revealed yet
+    const rev = el.closest('.reveal');
+    const t = rev ? getComputedStyle(rev).transform : 'none';
+    const dy = t === 'none' ? 0 : new DOMMatrix(t).m42;
+    if (!r.width || !r.height) return;
+    boxes.push({ l: r.left - hostRect.left - pad, r: r.right - hostRect.left + pad,
+                 t: r.top - hostRect.top - dy - pad, b: r.bottom - hostRect.top - dy + pad });
+  };
+  host.querySelectorAll('.track-card, .feature-card, .group-label, #samplesInner > *').forEach(el => add(el, el.getBoundingClientRect(), 2));
+  host.querySelectorAll('.section-label, .section-title, .section-subtitle').forEach(el => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    add(el, range.getBoundingClientRect(), 14);
   });
-  return obstacles;
-}
-
-function hitsObstacle(xPct, yPct, obstacles) {
-  for (const o of obstacles) {
-    if (xPct >= o.left && xPct <= o.right && yPct >= o.top && yPct <= o.bottom) return true;
-  }
-  return false;
+  return boxes;
 }
 
 function placeMarginDoodles() {
@@ -2112,9 +2110,7 @@ function placeMarginDoodles() {
   MARGIN_ZONES.forEach(zone => {
     const host = document.querySelector(zone.sel);
     if (!host) return;
-
-    const rect = host.getBoundingClientRect();
-    const H = host.offsetHeight;
+    const W = host.clientWidth, H = host.offsetHeight;
     if (!H || H < 100) return;
 
     host.style.position = host.style.position || 'relative';
@@ -2125,42 +2121,67 @@ function placeMarginDoodles() {
 
     const colors = MARGIN_COLORS[zone.tone];
     const count = zone.count || 2;
-    const obstacles = zone.scatter ? getObstacles(host) : [];
+    const boxes = zone.scatter ? getObstacles(host) : [];
+    const placed = [];
     let svgs = '';
 
     for (let i = 0; i < count; i++) {
       const mark = MARGIN_MARKS[Math.floor(Math.random() * MARGIN_MARKS.length)];
       const color = colors[Math.floor(Math.random() * colors.length)];
-      const size = 22 + Math.random() * 20;
+      const size = zone.scatter ? 24 + Math.random() * 28 : 22 + Math.random() * 20;
       const w = Math.round(size * mark.w / Math.max(mark.w, mark.h));
       const h = Math.round(size * mark.h / Math.max(mark.w, mark.h));
       const rot = Math.round((Math.random() * 2 - 1) * 18);
 
-      let xPct, yPct;
+      let x, y;
       if (zone.scatter) {
-        // Scatter across full width, avoiding obstacles
-        let tries = 0;
-        do {
-          xPct = (2 + Math.random() * 96).toFixed(1);
-          yPct = (4 + (i / count) * 80 + Math.random() * 12).toFixed(1);
-          tries++;
-        } while (tries < 20 && hitsObstacle(parseFloat(xPct), parseFloat(yPct), obstacles));
+        // Of many free spots, take the one furthest from existing doodles
+        let best = null, bestD = -1;
+        for (let k = 0; k < 160; k++) {
+          const cx = 6 + Math.random() * (W - w - 12);
+          const cy = 12 + Math.random() * (H - h - 24);
+          if (boxes.some(o => cx < o.r && cx + w > o.l && cy < o.b && cy + h > o.t)) continue;
+          let d = 1e9;
+          for (const p of placed) d = Math.min(d, Math.hypot(p.x - cx - w / 2, p.y - cy - h / 2));
+          if (d > bestD) { bestD = d; best = { x: cx, y: cy }; }
+        }
+        if (!best || bestD < 46) continue; // no room left: skip, never cover a card
+        x = best.x; y = best.y;
+        placed.push({ x: x + w / 2, y: y + h / 2 });
       } else {
         // Margin placement with some inward scatter
-        const side = i % 2 === 0 ? 'left' : 'right';
         const inward = Math.random() < 0.35;
-        xPct = side === 'left'
-          ? (inward ? (3 + Math.random() * 5) : (0.5 + Math.random() * 2.5)).toFixed(1)
-          : (inward ? (92 + Math.random() * 5) : (97 + Math.random() * 2.5)).toFixed(1);
-        yPct = (8 + (i / count) * 72 + Math.random() * 14).toFixed(1);
+        const pct = i % 2 === 0
+          ? (inward ? 3 + Math.random() * 5 : 0.5 + Math.random() * 2.5)
+          : (inward ? 92 + Math.random() * 5 : 97 + Math.random() * 2.5);
+        x = Math.min(W * pct / 100, W - w - 4);
+        y = H * (8 + (i / count) * 72 + Math.random() * 14) / 100;
       }
-      const opacity = (0.22 + Math.random() * 0.18).toFixed(3);
+      const opacity = ((zone.scatter ? 0.34 : 0.22) + Math.random() * 0.18).toFixed(3);
 
-      svgs += `<svg viewBox="0 0 ${mark.w} ${mark.h}" style="left:${xPct}%;top:${yPct}%;width:${w}px;height:${h}px;color:${color};opacity:${opacity};transform:rotate(${rot}deg)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${mark.d}</svg>`;
+      svgs += `<svg viewBox="0 0 ${mark.w} ${mark.h}" data-rot="${rot}" data-op="${opacity}" data-y="${Math.round(y + h / 2)}" data-drift="${zone.drift || 1}" style="left:${(x / W * 100).toFixed(2)}%;top:${Math.round(y)}px;width:${w}px;height:${h}px;color:${color};opacity:${opacity};transform:rotate(${rot}deg)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${mark.d}</svg>`;
     }
 
     layer.innerHTML = svgs;
     host.insertBefore(layer, host.firstChild);
+  });
+  updateDoodles();
+}
+
+// Drift is measured from the middle of the screen, so every doodle passes
+// through its own resting spot as you scroll by and never leaves its section.
+function updateDoodles() {
+  const vh = window.innerHeight;
+  document.querySelectorAll('.margin-doodles').forEach(layer => {
+    const top = layer.getBoundingClientRect().top;
+    layer.querySelectorAll('svg').forEach((svg, i) => {
+      const dist = Math.max(-0.6, Math.min(0.6, (top + +svg.dataset.y - vh / 2) / vh)) * vh;
+      const k = +svg.dataset.drift * (i % 2 === 0 ? 1 : -1);
+      const dy = Math.round(dist * (0.14 + (i % 4) * 0.05) * k);
+      const dx = Math.round(dist * (0.03 + (i % 3) * 0.015) * -k);
+      const sc = svg.dataset.audioScale;
+      svg.style.transform = `translate(${dx}px,${dy}px) rotate(${svg.dataset.rot}deg)` + (sc ? ` scale(${sc})` : '');
+    });
   });
 }
 
@@ -2169,30 +2190,24 @@ function marginDoodlesWhenReady() {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(run); else run();
 }
 marginDoodlesWhenReady();
+window.addEventListener('load', marginDoodlesWhenReady);
+(function() {
+  let width = window.innerWidth, timer = null;
+  window.addEventListener('resize', () => {
+    if (window.innerWidth === width) return; // mobile address bar only changes height
+    width = window.innerWidth;
+    clearTimeout(timer);
+    timer = setTimeout(placeMarginDoodles, 200);
+  }, { passive: true });
+})();
 
 // ---------- Parallax scroll on margin doodles ----------
 (function() {
   let ticking = false;
-  // Store each SVG's base transform (the rotate set at creation time)
-  const baseTransforms = new WeakMap();
-  function getBase(svg) {
-    if (!baseTransforms.has(svg)) baseTransforms.set(svg, svg.style.transform || '');
-    return baseTransforms.get(svg);
-  }
-  function updateParallax() {
-    const scrollY = window.scrollY;
-    document.querySelectorAll('.margin-doodles svg').forEach((svg, i) => {
-      const speed = 0.18 + (i % 4) * 0.08;
-      const dir = i % 2 === 0 ? 1 : -1;
-      const offsetY = Math.round(scrollY * speed * dir);
-      const offsetX = Math.round(scrollY * (0.03 + (i % 3) * 0.015) * (i % 2 === 0 ? -1 : 1));
-      const audioScale = svg.dataset.audioScale || '';
-      svg.style.transform = getBase(svg) + ' translate(' + offsetX + 'px,' + offsetY + 'px)' + (audioScale ? ' scale(' + audioScale + ')' : '');
-    });
-    ticking = false;
-  }
   window.addEventListener('scroll', () => {
-    if (!ticking) { ticking = true; requestAnimationFrame(updateParallax); }
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { updateDoodles(); ticking = false; });
   }, { passive: true });
 })();
 
@@ -2222,37 +2237,31 @@ marginDoodlesWhenReady();
     analyser.getByteFrequencyData(dataArr);
     const avg = dataArr.reduce((a,b) => a + b, 0) / dataArr.length / 255;
     const scale = 1 + avg * 0.7;
-    const opacity = 0.25 + avg * 0.55;
     const sw = (1.8 + avg * 2.5).toFixed(1);
-    document.querySelectorAll('.margin-doodles svg').forEach((svg, i) => {
-      svg.style.opacity = opacity.toFixed(3);
+    const glow = avg > 0.15 ? 'drop-shadow(0 0 ' + (avg * 6).toFixed(1) + 'px currentColor)' : '';
+    document.querySelectorAll('.margin-doodles svg').forEach(svg => {
+      svg.style.opacity = Math.min(0.9, +svg.dataset.op + avg * 0.55).toFixed(3);
       svg.style.strokeWidth = sw;
-      if (avg > 0.15) {
-        svg.style.filter = 'drop-shadow(0 0 ' + (avg * 6).toFixed(1) + 'px currentColor)';
-      } else {
-        svg.style.filter = '';
-      }
+      svg.style.filter = glow;
       svg.dataset.audioScale = scale.toFixed(3);
-      // Apply scale immediately (parallax may not be ticking)
-      const base = svg.style.transform.replace(/ scale\([^)]*\)/g, '').replace(/ translate\([^)]*\)/g, '').replace(/ translateY\([^)]*\)/g, '');
-      const tr = svg.style.transform.match(/translate\(([^)]+)\)/);
-      const ty = svg.style.transform.match(/translateY\(([^)]+)\)/);
-      svg.style.transform = base + (tr ? ' translate(' + tr[1] + ')' : (ty ? ' translateY(' + ty[1] + ')' : '')) + ' scale(' + scale.toFixed(3) + ')';
     });
+    updateDoodles();
     reactiveRaf = requestAnimationFrame(pulse);
   }
   function stopPulse() {
+    // switching tracks pauses the old one after the new one starts: keep going
+    if ([...document.querySelectorAll('.track-card audio')].some(a => !a.paused && !a.ended)) return;
     if (reactiveRaf) { cancelAnimationFrame(reactiveRaf); reactiveRaf = null; }
     document.querySelectorAll('.margin-doodles svg').forEach(svg => {
-      svg.style.opacity = '';
+      svg.style.opacity = svg.dataset.op;
       svg.style.strokeWidth = '';
       svg.style.filter = '';
       delete svg.dataset.audioScale;
-      svg.style.transform = svg.style.transform.replace(/ scale\([^)]*\)/g, '').trim();
     });
+    updateDoodles();
   }
   document.querySelectorAll('.track-card audio').forEach(audio => {
-    audio.addEventListener('play', () => { initAnalyser(audio); pulse(); });
+    audio.addEventListener('play', () => { initAnalyser(audio); if (reactiveRaf) cancelAnimationFrame(reactiveRaf); pulse(); });
     audio.addEventListener('pause', stopPulse);
     audio.addEventListener('ended', stopPulse);
   });
@@ -2526,19 +2535,24 @@ function drawWaveform(canvas, peaks, progress) {
   const ctx = canvas.getContext('2d');
   ctx.scale(dpr, dpr);
 
+  // Fit the number of bars to the width, so bar position always equals track
+  // position. A fixed count overflows narrow cards and puts the playhead ahead.
   const gap = 1.5;
-  const barW = Math.max(1.5, (w - gap * (peaks.length - 1)) / peaks.length);
+  const n = Math.max(1, Math.min(peaks.length, Math.floor((w + gap) / (1.5 + gap))));
+  const slot = (w + gap) / n;
+  const barW = slot - gap;
   const minH = 2;
   const midY = h / 2;
   const maxBar = midY - 2;
 
-  for (let i = 0; i < peaks.length; i++) {
-    const barH = Math.max(minH, peaks[i] * maxBar);
-    const x = i * (barW + gap);
-    const played = (i / peaks.length) <= progress;
+  for (let i = 0; i < n; i++) {
+    const from = Math.floor(i * peaks.length / n);
+    const to = Math.max(from + 1, Math.floor((i + 1) * peaks.length / n));
+    const barH = Math.max(minH, Math.max(...peaks.slice(from, to)) * maxBar);
+    const played = progress > 0 && i / n < progress;
     ctx.fillStyle = played ? 'rgba(224, 122, 95, 0.85)' : 'rgba(141, 153, 174, 0.3)';
     ctx.beginPath();
-    ctx.roundRect(x, midY - barH, barW, barH * 2, 1);
+    ctx.roundRect(i * slot, midY - barH, barW, barH * 2, 1);
     ctx.fill();
   }
 }
@@ -2558,7 +2572,6 @@ function initWaveform(card) {
     .then(buf => wfCtx.decodeAudioData(buf))
     .then(decoded => {
       peaks = extractPeaks(decoded);
-      card._decodedDuration = decoded.duration;
       if (loading) loading.remove();
       drawWaveform(canvas, peaks, 0);
     })
@@ -2610,10 +2623,9 @@ document.querySelectorAll('.track-card').forEach(card => {
 
   function tick() {
     if (!audio.paused && audio.duration) {
-      const dur = card._decodedDuration || audio.duration;
-      const p = audio.currentTime / dur;
+      const p = audio.currentTime / audio.duration;
       if (card._wfDraw) card._wfDraw(p);
-      time.textContent = fmtTime(audio.currentTime) + ' / ' + fmtTime(dur);
+      time.textContent = fmtTime(audio.currentTime) + ' / ' + fmtTime(audio.duration);
     }
     rafId = requestAnimationFrame(tick);
   }
@@ -2640,16 +2652,14 @@ document.querySelectorAll('.track-card').forEach(card => {
     if (card._wfDraw) card._wfDraw(0);
   });
   audio.addEventListener('loadedmetadata', () => {
-    const dur = card._decodedDuration || audio.duration;
-    time.textContent = fmtTime(audio.currentTime) + ' / ' + fmtTime(dur);
+    time.textContent = fmtTime(audio.currentTime) + ' / ' + fmtTime(audio.duration);
   });
 
   // Click / drag waveform to seek
   function seekTo(ratio) {
     ratio = Math.min(Math.max(ratio, 0), 1);
     const doSeek = () => {
-      const dur = card._decodedDuration || audio.duration;
-      audio.currentTime = ratio * dur;
+      audio.currentTime = ratio * audio.duration;
       if (card._wfDraw) card._wfDraw(ratio);
     };
     if (audio.duration) doSeek();
