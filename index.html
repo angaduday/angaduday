@@ -82,7 +82,7 @@
     --charcoal:  #2B2D42;
     --coral:     #E07A5F;
     --sage:      #81B29A;
-    --warm-gray: #8D99AE;
+    --warm-gray: #6B7590;
     --deep:      #1A1B2E;
     --font-body: 'Outfit', sans-serif;
     --font-title: 'Bebas Neue', sans-serif;
@@ -135,6 +135,10 @@
     transition: opacity 0.4s ease;
   }
   .margin-doodles svg:hover { opacity: 0.28; }
+  .margin-doodles svg {
+    will-change: transform, filter;
+    transition: opacity 0.15s ease, transform 0.1s ease-out, filter 0.2s ease, stroke-width 0.15s ease;
+  }
 
   /* Tiny squiggle after every section label, so each section carries the same hand */
   .section-label::after {
@@ -285,6 +289,35 @@
   }
   .hero-bio .bio-lead { color: var(--charcoal); }
 
+  .hero-credits {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--warm-gray);
+    margin: -24px auto 36px;
+    letter-spacing: 0.01em;
+    text-align: center;
+  }
+  .hero-credits .credit-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--warm-gray);
+    margin-bottom: 6px;
+  }
+  .hero-credits .credit-platforms {
+    font-size: 15px;
+    letter-spacing: 0.02em;
+  }
+  .hero-credits .credit-platform {
+    font-weight: 500;
+    color: #5a6175;
+  }
+  .hero-credits .credit-sep {
+    color: var(--coral);
+    margin: 0 4px;
+    font-size: 9px;
+  }
+
   .marker-highlight {
     background: linear-gradient(to top, rgba(224, 122, 95, 0.2) 40%, transparent 40%);
     padding: 0 2px;
@@ -305,6 +338,13 @@
     text-decoration: none;
     transition: transform 0.2s;
   }
+  .hero-ctas { display: flex; gap: 16px; flex-wrap: wrap; }
+  .hero-cta-alt {
+    background: transparent;
+    color: var(--charcoal);
+    border: 2px solid var(--coral);
+  }
+  .hero-cta-alt::before, .hero-cta-alt::after { display: none; }
   .hero-cta:hover { transform: translate(-3px, -3px) rotate(-1deg); }
   .hero-cta::before {
     content: '';
@@ -546,8 +586,8 @@
   }
   .credit-role {
     font-size: 25px;
-    font-weight: 300;
-    color: var(--warm-gray);
+    font-weight: 400;
+    color: #5a6175;
   }
 
   .show-more-btn {
@@ -557,13 +597,14 @@
     letter-spacing: 0.1em;
     text-transform: uppercase;
     background: transparent;
-    border: 1.5px solid rgba(250, 243, 232, 0.3);
+    border: 1.5px solid rgba(250, 243, 232, 0.5);
     border-radius: var(--hand-radius);
-    color: rgba(250, 243, 232, 0.75);
+    color: rgba(250, 243, 232, 0.85);
     padding: 10px 22px;
     margin-top: 18px;
     transition: all 0.2s;
     display: block;
+    cursor: pointer;
   }
   .show-more-btn:hover { border-color: var(--coral); color: var(--coral); }
   .hc-hidden { display: none; }
@@ -592,7 +633,7 @@
     background: linear-gradient(to bottom, var(--parchment) 0, var(--parchment) calc(100% - 160px), var(--cream) 100%);
     overflow: hidden;
   }
-  #samples .section-label { color: var(--warm-gray); }
+  #samples .section-label { color: #5a6175; }
 
   .yt-scroll-container {
     display: flex;
@@ -805,8 +846,8 @@
   }
   .track-sub {
     font-size: 24px;
-    font-weight: 300;
-    color: var(--warm-gray);
+    font-weight: 400;
+    color: #5a6175;
     margin-bottom: 10px;
   }
 
@@ -930,7 +971,7 @@
     color: var(--charcoal);
     margin-bottom: 4px;
   }
-  .feature-meta { font-size: 22px; font-weight: 300; color: var(--warm-gray); }
+  .feature-meta { font-size: 22px; font-weight: 400; color: #5a6175; }
   .status-badge {
     display: inline-block;
     font-size: 13px;
@@ -989,14 +1030,13 @@
     isolation: isolate;
     transition: transform 0.2s;
   }
-  .svc-card:hover { transform: translate(-3px, -3px) rotate(-0.6deg); }
-  .svc-card:hover .sketchy-border rect { stroke: var(--coral); }
+
   .svc-icon { width: 28px; height: 28px; margin-bottom: 12px; opacity: 0.7; }
   .svc-name { font-size: 24px; font-weight: 600; color: var(--charcoal); margin-bottom: 8px; }
-  .svc-desc { font-size: 30px; font-weight: 300; color: #4a4c60; line-height: 1.7; }
+  .svc-desc { font-size: 30px; font-weight: 400; color: #3d3f52; line-height: 1.7; }
 
   /* ---- CONTACT ---- */
-  #contact { background: var(--deep); color: var(--cream); overflow: hidden; }
+  #contact { background: var(--deep); color: var(--cream); overflow: hidden; padding-bottom: 24px; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 
   .contact-wrap {
     display: grid;
@@ -1031,8 +1071,8 @@
 
   .contact-bio {
     font-size: 30px;
-    font-weight: 300;
-    color: rgba(250, 243, 232, 0.75);
+    font-weight: 400;
+    color: rgba(250, 243, 232, 0.9);
     max-width: 520px;
     line-height: 1.8;
     margin-bottom: 28px;
@@ -1056,13 +1096,30 @@
   /* The form as a taped-on session sheet */
   .session-card {
     position: relative;
-    background: #25263A;
     padding: 34px 30px 30px;
-    transform: rotate(-1deg);
-    transition: transform 0.3s ease;
     max-width: 500px;
   }
-  .session-card:focus-within { transform: rotate(0deg); }
+  .session-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #3A3B54;
+    border: 1.5px solid rgba(250, 243, 232, 0.15);
+    border-radius: inherit;
+    transform: rotate(-1deg);
+    transition: transform 0.3s ease;
+    z-index: -1;
+  }
+  .session-card:focus-within::before { transform: rotate(0deg); }
+  .response-note {
+    text-align: center;
+    font-size: 14px;
+    color: rgba(250, 243, 232, 0.45);
+    margin-top: 12px;
+    font-style: italic;
+  }
+  .session-card > .sketchy-border { transform: rotate(-1deg); transition: transform 0.3s ease; }
+  .session-card:focus-within > .sketchy-border { transform: rotate(0deg); }
   .session-card .sketchy-border rect { stroke: rgba(250, 243, 232, 0.22); }
   .session-card:focus-within .sketchy-border rect { stroke: rgba(224, 122, 95, 0.6); }
   .tape {
@@ -1126,19 +1183,19 @@
   .contact-form input,
   .contact-form textarea {
     font-family: var(--font-body);
-    font-size: 20px;
-    font-weight: 300;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1.5px solid rgba(250, 243, 232, 0.22);
+    font-size: 24px;
+    font-weight: 500;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1.5px solid rgba(250, 243, 232, 0.55);
     border-radius: 6px 14px 8px 12px / 12px 6px 14px 8px;
-    color: var(--cream);
+    color: #fff;
     padding: 12px 16px;
     outline: none;
     resize: none;
     transition: border-color 0.2s, transform 0.2s;
   }
   .contact-form input::placeholder,
-  .contact-form textarea::placeholder { color: rgba(250, 243, 232, 0.45); }
+  .contact-form textarea::placeholder { color: rgba(255, 255, 255, 0.6); font-weight: 500; }
   .contact-form input:focus,
   .contact-form textarea:focus { border-color: var(--coral); transform: rotate(-0.4deg); }
   .contact-form textarea { height: 110px; }
@@ -1253,7 +1310,7 @@
   /* Smooth edges on rotated elements: own GPU layer, no back-face, transparent outline
      (forces anti-aliasing of the box edge in Chrome/Safari) */
   .credit-card, .video-card, .svc-card, .track-card, .feature-card,
-  .hero-cta, .sketch-btn, .contact-btn, .show-more-btn, .ad-tag, .contact-form button, .session-card {
+  .hero-cta, .sketch-btn, .contact-btn, .show-more-btn, .contact-form button, .session-card {
     will-change: transform;
     -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
@@ -1288,7 +1345,7 @@
     transition: transform 0.25s ease, background 0.2s, box-shadow 0.25s ease;
   }
   /* static end-state (what you get with Reduce Motion on); the shake plays on top otherwise */
-  .credit-card:hover, .video-card:hover, .svc-card:hover, .track-card:hover, .feature-card:hover {
+  .credit-card:hover, .video-card:hover {
     transform: translate3d(-5px, -5px, 0) rotate(-0.5deg);
     box-shadow: 9px 9px 0 rgba(224, 122, 95, 0.4);
     animation: hoverShake 0.5s ease-out forwards;
@@ -1296,22 +1353,20 @@
   }
   .credit-card:hover { box-shadow: 9px 9px 0 rgba(224, 122, 95, 0.5); }
   .credit-card::after, .video-card::after { display: none; }
-  .svc-card:hover .sketchy-border rect, .track-card:hover .sketchy-border rect,
-  .feature-card:hover .sketchy-border rect { stroke: var(--coral); }
+
   .credit-card:hover .sketchy-border rect, .video-card:hover .sketchy-border rect { stroke-width: 2; }
 
   .hero-cta:hover, .sketch-btn:hover, .contact-btn:hover, .show-more-btn:hover,
-  .ad-tag:hover, .contact-form button:hover, .yt-playlist-link:hover {
+  .contact-form button:hover, .yt-playlist-link:hover {
     transform: translate3d(-2px, -3px, 0) rotate(-1deg);
     animation: hoverShakeSm 0.45s ease-out forwards;
   }
-  .ad-tag { display: inline-block; transition: border-color 0.2s, color 0.2s, transform 0.2s; }
-  .ad-tag:hover { border-color: var(--coral); color: var(--coral); }
+  .ad-tag { display: inline-block; cursor: default; }
 
   @media (prefers-reduced-motion: reduce) {
-    .credit-card:hover, .video-card:hover, .svc-card:hover, .track-card:hover, .feature-card:hover,
+    .credit-card:hover, .video-card:hover,
     .hero-cta:hover, .sketch-btn:hover, .contact-btn:hover, .show-more-btn:hover,
-    .ad-tag:hover, .contact-form button:hover, .yt-playlist-link:hover { animation: none; }
+    .contact-form button:hover, .yt-playlist-link:hover { animation: none; }
     /* the ticker keeps running: it was explicitly requested to always move */
     .vinyl-doodle.is-spinning, .loader-vinyl { animation: none; }
     .reveal { opacity: 1; transform: none; transition: none; }
@@ -1443,9 +1498,12 @@ const SITE_DATA = {
   ],
 
   services: [
-    { name: "Score & BGM",      desc: "Full background score composition and production for film, web series, and documentary." },
-    { name: "Song Production",  desc: "End-to-end production for OSTs, singles, and album tracks. Arrangement through delivery." },
-    { name: "Ad & Brand Music", desc: "Music composition and production for advertising. Brief-first, fast turnaround." }
+    { name: "Score & BGM",        desc: "Full background score composition and production for film, web series, and documentary." },
+    { name: "Song Production",    desc: "End-to-end production for OSTs, singles, and album tracks. Arrangement, mixing, and mastering through delivery." },
+    { name: "Ad & Brand Music",   desc: "Music composition and production for advertising. Brief-first, fast turnaround." },
+    { name: "Sound Design",       desc: "Custom sound design and Foley for film, series, games, and branded content." },
+    { name: "Vocal Production",   desc: "Recording direction, tuning, comping, and vocal arrangement for songs and sync." },
+    { name: "Acapella Mixing",    desc: "Mixing, editing, and mastering through Raag & Tonic Productions." }
   ],
 
   // Work samples — single-link categories collapse to one row, no sub-label
@@ -1500,7 +1558,6 @@ const SITE_DATA = {
       status: "Unreleased",
       trailerUrl: "https://www.instagram.com/p/DX3k_fcMIaa/"
     },
-    acappella:   { label: "Acappella Mixing Work",           url: "https://linktr.ee/raagtonicproductions" },
     production: [
       { name: "Shayari",  url: "https://youtu.be/tHsGf907wJQ" },
       { name: "Machhar",  url: "https://www.youtube.com/watch?v=mJ5jEH5LSR4" }
@@ -1532,7 +1589,11 @@ const SITE_DATA = {
     <div class="hero-tag hero-anim" id="heroTag" style="--d: 0.05s"></div>
     <h1 class="hero-name hero-anim" id="heroName" style="--d: 0.15s"></h1>
     <p class="hero-bio hero-anim" id="heroBio" style="--d: 0.3s"></p>
-    <a class="hero-cta hero-anim" href="#credits" style="--d: 0.45s">See the work</a>
+    <div class="hero-credits hero-anim" id="heroCredits" style="--d: 0.38s"></div>
+    <div class="hero-ctas hero-anim" style="--d: 0.45s">
+      <a class="hero-cta" href="#credits">See the work</a>
+      <a class="hero-cta hero-cta-alt" href="#contact">Start a project</a>
+    </div>
   </div>
 </section>
 
@@ -1706,6 +1767,7 @@ const SITE_DATA = {
           </button>
         </form>
         <p class="form-success" id="formSuccess">Got it. I'll be in touch.</p>
+        <p class="response-note">Usually respond within a day.</p>
       </div>
     </div>
   </div>
@@ -1730,8 +1792,12 @@ document.getElementById('footerCopy').textContent = '© 2026 ' + d.name;
 document.getElementById('heroName').innerHTML =
   '<span class="hero-first">' + d.name.split(' ')[0] + '</span><span class="hero-last">' + d.name.split(' ')[1] + '</span>';
 
+document.getElementById('heroCredits').innerHTML =
+  '<div class="credit-label">Credits on</div>' +
+  '<div class="credit-platforms"><span class="credit-platform">Netflix</span><span class="credit-sep">&bull;</span><span class="credit-platform">Amazon Prime</span><span class="credit-sep">&bull;</span><span class="credit-platform">Zee5</span><span class="credit-sep">&bull;</span><span class="credit-platform">JioHotstar</span></div>';
+
 document.getElementById('heroBio').innerHTML =
-  `<span class="bio-lead">${d.bio}</span> ${d.bioCredits.lead}<span class="marker-highlight">${d.bioCredits.highlight}</span>${d.bioCredits.tail}`;
+  `<span class="bio-lead">${d.bio}</span>`;
 
 // ---------- Doodle helpers ----------
 // Two slightly rotated rects = a wobbly, hand-drawn border
@@ -1804,7 +1870,7 @@ document.getElementById('creditsInner').innerHTML = `
     <div class="group-label">Web Series</div>
     <div class="credits-grid">${d.webSeries.slice(0,4).map(creditCard).join('')}</div>
     <div class="credits-grid hc-hidden" id="moreWebSeries">${d.webSeries.slice(4).map(creditCard).join('')}</div>
-    ${d.webSeries.length > 4 ? `<button class="show-more-btn" type="button" onclick="const el=document.getElementById('moreWebSeries');el.classList.toggle('hc-hidden');this.textContent=el.classList.contains('hc-hidden')?'Show More':'Show Less'">Show More</button>` : ''}
+    ${d.webSeries.length > 4 ? `<button class="show-more-btn" type="button" onclick="const el=document.getElementById('moreWebSeries');el.classList.toggle('hc-hidden');this.textContent=el.classList.contains('hc-hidden')?'Show More ▾':'Show Less ▴'">Show More</button>` : ''}
   </div>
   <div class="credits-group reveal">
     <div class="group-label">Films</div>
@@ -1948,13 +2014,6 @@ document.getElementById('audioInner').innerHTML = `
           </a>`).join('')}
       </div>
 
-      <div class="feature-card">
-        ${sketch()}
-        <a class="sample-link" href="${ws.acappella.url}" target="_blank">
-          <span class="sl-name">${ws.acappella.label}</span>
-          <span class="sl-arrow">↗</span>
-        </a>
-      </div>
     </div>
   </div>
 `;
@@ -1963,7 +2022,9 @@ document.getElementById('audioInner').innerHTML = `
 const svcIcons = [
   `<svg class="svc-icon" viewBox="0 0 36 36" aria-hidden="true"><path d="M6 22 C6 12, 12 4, 18 4 C24 4, 30 12, 30 22" fill="none" stroke="#E07A5F" stroke-width="1.5" stroke-linecap="round"/><rect x="3" y="22" width="6" height="10" rx="2" fill="none" stroke="#E07A5F" stroke-width="1.5"/><rect x="27" y="22" width="6" height="10" rx="2" fill="none" stroke="#E07A5F" stroke-width="1.5"/></svg>`,
   `<svg class="svc-icon" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="none" stroke="#81B29A" stroke-width="1.2"/><circle cx="22" cy="22" r="13" fill="none" stroke="#81B29A" stroke-width="0.8" stroke-dasharray="2 3"/><circle cx="22" cy="22" r="4" fill="#81B29A" opacity="0.6"/></svg>`,
-  `<svg class="svc-icon" viewBox="0 0 50 35" aria-hidden="true"><rect x="2" y="18" width="4" height="15" rx="1" fill="none" stroke="#E07A5F" stroke-width="1.4"/><rect x="10" y="8" width="4" height="25" rx="1" fill="none" stroke="#E07A5F" stroke-width="1.4"/><rect x="18" y="14" width="4" height="19" rx="1" fill="none" stroke="#E07A5F" stroke-width="1.4"/><rect x="26" y="4" width="4" height="29" rx="1" fill="none" stroke="#E07A5F" stroke-width="1.4"/><rect x="34" y="12" width="4" height="21" rx="1" fill="none" stroke="#E07A5F" stroke-width="1.4"/><rect x="42" y="20" width="4" height="13" rx="1" fill="none" stroke="#E07A5F" stroke-width="1.4"/></svg>`
+  `<svg class="svc-icon" viewBox="0 0 50 35" aria-hidden="true"><rect x="2" y="18" width="4" height="15" rx="1" fill="none" stroke="#E07A5F" stroke-width="1.4"/><rect x="10" y="8" width="4" height="25" rx="1" fill="none" stroke="#E07A5F" stroke-width="1.4"/><rect x="18" y="14" width="4" height="19" rx="1" fill="none" stroke="#E07A5F" stroke-width="1.4"/><rect x="26" y="4" width="4" height="29" rx="1" fill="none" stroke="#E07A5F" stroke-width="1.4"/><rect x="34" y="12" width="4" height="21" rx="1" fill="none" stroke="#E07A5F" stroke-width="1.4"/><rect x="42" y="20" width="4" height="13" rx="1" fill="none" stroke="#E07A5F" stroke-width="1.4"/></svg>`,
+  `<svg class="svc-icon" viewBox="0 0 36 36" aria-hidden="true"><path d="M10 28 C10 28, 8 14, 14 10 C20 6, 22 18, 18 20 C14 22, 12 12, 18 8" fill="none" stroke="#E07A5F" stroke-width="1.4" stroke-linecap="round"/><circle cx="24" cy="12" r="3" fill="none" stroke="#E07A5F" stroke-width="1.2"/><circle cx="26" cy="24" r="2" fill="none" stroke="#E07A5F" stroke-width="1"/></svg>`,
+  `<svg class="svc-icon" viewBox="0 0 36 36" aria-hidden="true"><rect x="14" y="4" width="8" height="18" rx="4" fill="none" stroke="#81B29A" stroke-width="1.4"/><path d="M8 18 C8 24, 12 30, 18 30 C24 30, 28 24, 28 18" fill="none" stroke="#81B29A" stroke-width="1.2" stroke-linecap="round"/><line x1="18" y1="30" x2="18" y2="34" stroke="#81B29A" stroke-width="1.2" stroke-linecap="round"/></svg>`
 ];
 document.getElementById('servicesGrid').innerHTML = d.services.map((s, i) => `
   <div class="svc-card reveal">
@@ -1999,14 +2060,14 @@ const MARGIN_MARKS = [
 ];
 
 const MARGIN_ZONES = [
-  { sel: '#hero',          tone: 'light', count: 4 },
-  { sel: '#credits',       tone: 'dark',  count: 5 },
-  { sel: '.section-blend', tone: 'mixed', count: 3 },
-  { sel: '#samples',       tone: 'light', count: 5 },
-  { sel: '.musical-rest',  tone: 'mixed', count: 3 },
-  { sel: '#audio',         tone: 'light', count: 5 },
-  { sel: '#services',      tone: 'light', count: 5 },
-  { sel: '#contact',       tone: 'dark',  count: 4 },
+  { sel: '#hero',          tone: 'light', count: 5 },
+  { sel: '#credits',       tone: 'dark',  count: 6 },
+  { sel: '.section-blend', tone: 'mixed', count: 4 },
+  { sel: '#samples',       tone: 'light', count: 7 },
+  { sel: '.musical-rest',  tone: 'mixed', count: 4 },
+  { sel: '#audio',         tone: 'light', count: 10 },
+  { sel: '#services',      tone: 'light', count: 6 },
+  { sel: '#contact',       tone: 'dark',  count: 5 },
 ];
 const MARGIN_COLORS = {
   light: ['#E07A5F', '#81B29A', '#8D99AE'],
@@ -2038,18 +2099,19 @@ function placeMarginDoodles() {
     for (let i = 0; i < count; i++) {
       const mark = MARGIN_MARKS[Math.floor(Math.random() * MARGIN_MARKS.length)];
       const color = colors[Math.floor(Math.random() * colors.length)];
-      const size = 20 + Math.random() * 16;
+      const size = 22 + Math.random() * 20;
       const w = Math.round(size * mark.w / Math.max(mark.w, mark.h));
       const h = Math.round(size * mark.h / Math.max(mark.w, mark.h));
-      const rot = Math.round((Math.random() * 2 - 1) * 15);
+      const rot = Math.round((Math.random() * 2 - 1) * 18);
 
-      // Place along left or right margin
-      const side = Math.random() > 0.5 ? 'left' : 'right';
+      // Alternate sides evenly, with some placed further inward
+      const side = i % 2 === 0 ? 'left' : 'right';
+      const inward = Math.random() < 0.35;
       const xPct = side === 'left'
-        ? (1.5 + Math.random() * 3).toFixed(1)   // 1.5-4.5% from left
-        : (95.5 + Math.random() * 3).toFixed(1);  // 95.5-98.5% from left
-      const yPct = (10 + (i / count) * 70 + Math.random() * 15).toFixed(1);
-      const opacity = (0.18 + Math.random() * 0.14).toFixed(3);
+        ? (inward ? (3 + Math.random() * 5) : (0.5 + Math.random() * 2.5)).toFixed(1)
+        : (inward ? (92 + Math.random() * 5) : (97 + Math.random() * 2.5)).toFixed(1);
+      const yPct = (8 + (i / count) * 72 + Math.random() * 14).toFixed(1);
+      const opacity = (0.22 + Math.random() * 0.18).toFixed(3);
 
       svgs += `<svg viewBox="0 0 ${mark.w} ${mark.h}" style="${side}:${side === 'left' ? xPct : (100 - parseFloat(xPct)).toFixed(1)}%;top:${yPct}%;width:${w}px;height:${h}px;color:${color};opacity:${opacity};transform:rotate(${rot}deg)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${mark.d}</svg>`;
     }
@@ -2064,6 +2126,94 @@ function marginDoodlesWhenReady() {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(run); else run();
 }
 marginDoodlesWhenReady();
+
+// ---------- Parallax scroll on margin doodles ----------
+(function() {
+  let ticking = false;
+  // Store each SVG's base transform (the rotate set at creation time)
+  const baseTransforms = new WeakMap();
+  function getBase(svg) {
+    if (!baseTransforms.has(svg)) baseTransforms.set(svg, svg.style.transform || '');
+    return baseTransforms.get(svg);
+  }
+  function updateParallax() {
+    const scrollY = window.scrollY;
+    document.querySelectorAll('.margin-doodles svg').forEach((svg, i) => {
+      const speed = 0.18 + (i % 4) * 0.08;
+      const dir = i % 2 === 0 ? 1 : -1;
+      const offsetY = Math.round(scrollY * speed * dir);
+      const offsetX = Math.round(scrollY * (0.03 + (i % 3) * 0.015) * (i % 2 === 0 ? -1 : 1));
+      const audioScale = svg.dataset.audioScale || '';
+      svg.style.transform = getBase(svg) + ' translate(' + offsetX + 'px,' + offsetY + 'px)' + (audioScale ? ' scale(' + audioScale + ')' : '');
+    });
+    ticking = false;
+  }
+  window.addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(updateParallax); }
+  }, { passive: true });
+})();
+
+// ---------- Audio-reactive margin doodles ----------
+(function() {
+  let analyser = null, dataArr = null, reactiveRaf = null, reactiveCtx = null;
+  const sourceMap = new WeakMap();
+  function initAnalyser(audio) {
+    if (!reactiveCtx) {
+      try { reactiveCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) { return; }
+      analyser = reactiveCtx.createAnalyser();
+      analyser.fftSize = 64;
+      dataArr = new Uint8Array(analyser.frequencyBinCount);
+      analyser.connect(reactiveCtx.destination);
+    }
+    if (reactiveCtx.state === "suspended") reactiveCtx.resume();
+    if (!sourceMap.has(audio)) {
+      try {
+        const src = reactiveCtx.createMediaElementSource(audio);
+        src.connect(analyser);
+        sourceMap.set(audio, src);
+      } catch(e) {}
+    }
+  }
+  function pulse() {
+    if (!analyser) return;
+    analyser.getByteFrequencyData(dataArr);
+    const avg = dataArr.reduce((a,b) => a + b, 0) / dataArr.length / 255;
+    const scale = 1 + avg * 0.7;
+    const opacity = 0.25 + avg * 0.55;
+    const sw = (1.8 + avg * 2.5).toFixed(1);
+    document.querySelectorAll('.margin-doodles svg').forEach((svg, i) => {
+      svg.style.opacity = opacity.toFixed(3);
+      svg.style.strokeWidth = sw;
+      if (avg > 0.15) {
+        svg.style.filter = 'drop-shadow(0 0 ' + (avg * 6).toFixed(1) + 'px currentColor)';
+      } else {
+        svg.style.filter = '';
+      }
+      svg.dataset.audioScale = scale.toFixed(3);
+      // Apply scale immediately (parallax may not be ticking)
+      const base = svg.style.transform.replace(/ scale\([^)]*\)/g, '').replace(/ translate\([^)]*\)/g, '').replace(/ translateY\([^)]*\)/g, '');
+      const tr = svg.style.transform.match(/translate\(([^)]+)\)/);
+      const ty = svg.style.transform.match(/translateY\(([^)]+)\)/);
+      svg.style.transform = base + (tr ? ' translate(' + tr[1] + ')' : (ty ? ' translateY(' + ty[1] + ')' : '')) + ' scale(' + scale.toFixed(3) + ')';
+    });
+    reactiveRaf = requestAnimationFrame(pulse);
+  }
+  function stopPulse() {
+    if (reactiveRaf) { cancelAnimationFrame(reactiveRaf); reactiveRaf = null; }
+    document.querySelectorAll('.margin-doodles svg').forEach(svg => {
+      svg.style.opacity = '';
+      svg.style.strokeWidth = '';
+      svg.style.filter = '';
+      delete svg.dataset.audioScale;
+      svg.style.transform = svg.style.transform.replace(/ scale\([^)]*\)/g, '').trim();
+    });
+  }
+  document.querySelectorAll('.track-card audio').forEach(audio => {
+    audio.addEventListener('play', () => { initAnalyser(audio); pulse(); });
+    audio.addEventListener('pause', stopPulse);
+    audio.addEventListener('ended', stopPulse);
+  });
+})();
 
 // ---------- Scroll reveal ----------
 const observer = new IntersectionObserver(entries => {
@@ -2256,21 +2406,6 @@ if (ytGrid) {
   ytWrap.addEventListener('mouseleave', () => cancelAnimationFrame(scrollRAF));
   ytWrap.addEventListener('touchstart', () => cancelAnimationFrame(scrollRAF), { passive: true });
   ytWrap.addEventListener('touchmove', () => cancelAnimationFrame(scrollRAF), { passive: true });
-}
-
-// ---------- Lazy-load Instagram embeds when scrolled near ----------
-const igGrid = document.getElementById('igGrid');
-if (igGrid) {
-  const igObserver = new IntersectionObserver((entries, obs) => {
-    if (entries.some(en => en.isIntersecting)) {
-      const s = document.createElement('script');
-      s.src = 'https://www.instagram.com/embed.js';
-      s.async = true;
-      document.body.appendChild(s);
-      obs.disconnect();
-    }
-  }, { rootMargin: '400px' });
-  igObserver.observe(igGrid);
 }
 
 // ---------- Single audio playback: vinyl spins, waveform moves ----------
@@ -2527,6 +2662,23 @@ document.querySelectorAll('.track-card').forEach(card => {
     setTimeout(finish, 150 + letters.length * 60 + 700);
   });
 })();
+
+  // ---------- Lazy-load Instagram embeds when scrolled near ----------
+  const igBlock = document.querySelector('.ig-block');
+  if (igBlock) {
+    const igObs = new IntersectionObserver((entries, obs) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          const s = document.createElement('script');
+          s.src = 'https://www.instagram.com/embed.js';
+          s.async = true;
+          document.body.appendChild(s);
+          obs.unobserve(e.target);
+        }
+      });
+    }, { rootMargin: '200px' });
+    igObs.observe(igBlock);
+  }
 </script>
 
 </body>
