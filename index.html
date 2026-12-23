@@ -124,10 +124,11 @@
   .margin-doodles {
     position: absolute;
     inset: 0;
-    overflow: hidden;
+    overflow: visible;
     pointer-events: none;
     z-index: 0;
   }
+  #audio .margin-doodles { z-index: 2; }
   .margin-doodles svg {
     position: absolute;
     overflow: visible;
@@ -783,7 +784,8 @@
   /* ---- AUDIO ---- */
   #audio {
     background: linear-gradient(to bottom, var(--cream) 0, var(--cream) calc(100% - 140px), #F5ECDF 100%);
-    overflow: hidden;
+    overflow: clip;
+    overflow-clip-margin: 40px;
   }
   .audio-group { margin-bottom: 40px; position: relative; z-index: 1; }
 
@@ -800,9 +802,15 @@
     background: var(--parchment);
     padding: 20px 24px;
     position: relative;
-    transition: transform 0.2s;
+    transition: transform 0.3s ease, background 0.4s ease, box-shadow 0.4s ease;
   }
-  .track-card.playing .sketchy-border rect { stroke: var(--coral); }
+  .track-card.playing {
+    background: #faf0e4;
+    box-shadow: 0 2px 16px rgba(224, 122, 95, 0.18), inset 0 0 0 1px rgba(224, 122, 95, 0.1);
+    transform: scale(1.015);
+  }
+  .track-card.playing .sketchy-border rect { stroke: var(--coral); stroke-width: 2.4; }
+  .track-card.playing .track-title { color: var(--coral); }
 
   .vinyl-btn {
     flex-shrink: 0;
@@ -1965,7 +1973,7 @@ function trackCard(t, sub) {
         <input class="vol-slider" type="range" min="0" max="100" step="1" value="80" aria-label="Volume for ${t.title}">
       </div>
     </div>
-    <audio class="bgm-audio" src="${t.url}" preload="none" crossorigin="anonymous"></audio>
+    <audio class="bgm-audio" src="${t.url}" preload="metadata" crossorigin="anonymous"></audio>
   </div>`;
 }
 
@@ -2060,13 +2068,13 @@ const MARGIN_MARKS = [
 ];
 
 const MARGIN_ZONES = [
-  { sel: '#hero',          tone: 'light', count: 5 },
-  { sel: '#credits',       tone: 'dark',  count: 6 },
+  { sel: '#hero',          tone: 'light', count: 6 },
+  { sel: '#credits',       tone: 'dark',  count: 7 },
   { sel: '.section-blend', tone: 'mixed', count: 4 },
-  { sel: '#samples',       tone: 'light', count: 7 },
+  { sel: '#samples',       tone: 'light', count: 8,  scatter: true },
   { sel: '.musical-rest',  tone: 'mixed', count: 4 },
-  { sel: '#audio',         tone: 'light', count: 10 },
-  { sel: '#services',      tone: 'light', count: 6 },
+  { sel: '#audio',         tone: 'light', count: 22, scatter: true },
+  { sel: '#services',      tone: 'light', count: 7 },
   { sel: '#contact',       tone: 'dark',  count: 5 },
 ];
 const MARGIN_COLORS = {
@@ -2074,6 +2082,29 @@ const MARGIN_COLORS = {
   dark:  ['#E07A5F', '#81B29A', '#FAF3E8'],
   mixed: ['#E07A5F', '#81B29A'],
 };
+
+// Collect bounding rects of child elements to avoid overlapping
+function getObstacles(host) {
+  const hostRect = host.getBoundingClientRect();
+  const obstacles = [];
+  host.querySelectorAll('.track-card, .audio-group, .section-head, .services-grid, .sample-card, .credits-grid').forEach(el => {
+    const r = el.getBoundingClientRect();
+    obstacles.push({
+      left:   ((r.left - hostRect.left) / hostRect.width * 100) - 2,
+      right:  ((r.right - hostRect.left) / hostRect.width * 100) + 2,
+      top:    ((r.top - hostRect.top) / host.offsetHeight * 100) - 1.5,
+      bottom: ((r.bottom - hostRect.top) / host.offsetHeight * 100) + 1.5,
+    });
+  });
+  return obstacles;
+}
+
+function hitsObstacle(xPct, yPct, obstacles) {
+  for (const o of obstacles) {
+    if (xPct >= o.left && xPct <= o.right && yPct >= o.top && yPct <= o.bottom) return true;
+  }
+  return false;
+}
 
 function placeMarginDoodles() {
   document.querySelectorAll('.margin-doodles').forEach(el => el.remove());
@@ -2094,6 +2125,7 @@ function placeMarginDoodles() {
 
     const colors = MARGIN_COLORS[zone.tone];
     const count = zone.count || 2;
+    const obstacles = zone.scatter ? getObstacles(host) : [];
     let svgs = '';
 
     for (let i = 0; i < count; i++) {
@@ -2104,16 +2136,27 @@ function placeMarginDoodles() {
       const h = Math.round(size * mark.h / Math.max(mark.w, mark.h));
       const rot = Math.round((Math.random() * 2 - 1) * 18);
 
-      // Alternate sides evenly, with some placed further inward
-      const side = i % 2 === 0 ? 'left' : 'right';
-      const inward = Math.random() < 0.35;
-      const xPct = side === 'left'
-        ? (inward ? (3 + Math.random() * 5) : (0.5 + Math.random() * 2.5)).toFixed(1)
-        : (inward ? (92 + Math.random() * 5) : (97 + Math.random() * 2.5)).toFixed(1);
-      const yPct = (8 + (i / count) * 72 + Math.random() * 14).toFixed(1);
+      let xPct, yPct;
+      if (zone.scatter) {
+        // Scatter across full width, avoiding obstacles
+        let tries = 0;
+        do {
+          xPct = (2 + Math.random() * 96).toFixed(1);
+          yPct = (4 + (i / count) * 80 + Math.random() * 12).toFixed(1);
+          tries++;
+        } while (tries < 20 && hitsObstacle(parseFloat(xPct), parseFloat(yPct), obstacles));
+      } else {
+        // Margin placement with some inward scatter
+        const side = i % 2 === 0 ? 'left' : 'right';
+        const inward = Math.random() < 0.35;
+        xPct = side === 'left'
+          ? (inward ? (3 + Math.random() * 5) : (0.5 + Math.random() * 2.5)).toFixed(1)
+          : (inward ? (92 + Math.random() * 5) : (97 + Math.random() * 2.5)).toFixed(1);
+        yPct = (8 + (i / count) * 72 + Math.random() * 14).toFixed(1);
+      }
       const opacity = (0.22 + Math.random() * 0.18).toFixed(3);
 
-      svgs += `<svg viewBox="0 0 ${mark.w} ${mark.h}" style="${side}:${side === 'left' ? xPct : (100 - parseFloat(xPct)).toFixed(1)}%;top:${yPct}%;width:${w}px;height:${h}px;color:${color};opacity:${opacity};transform:rotate(${rot}deg)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${mark.d}</svg>`;
+      svgs += `<svg viewBox="0 0 ${mark.w} ${mark.h}" style="left:${xPct}%;top:${yPct}%;width:${w}px;height:${h}px;color:${color};opacity:${opacity};transform:rotate(${rot}deg)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${mark.d}</svg>`;
     }
 
     layer.innerHTML = svgs;
@@ -2599,7 +2642,6 @@ document.querySelectorAll('.track-card').forEach(card => {
   });
 
   // Click / drag waveform to seek
-  const wfCanvas = card._wfCanvas || wrap.querySelector('canvas');
   function seekTo(ratio) {
     ratio = Math.min(Math.max(ratio, 0), 1);
     const doSeek = () => {
@@ -2609,12 +2651,14 @@ document.querySelectorAll('.track-card').forEach(card => {
     if (audio.duration) doSeek();
     else {
       audio.addEventListener('loadedmetadata', doSeek, { once: true });
+      audio.load();
       audio.play().catch(() => {});
     }
   }
   function ratioFromPointer(e) {
-    const rect = wfCanvas.getBoundingClientRect();
-    const px = e.touches ? e.touches[0].clientX : e.clientX;
+    // Always use wrap rect (live, not a stale captured ref)
+    const rect = wrap.getBoundingClientRect();
+    const px = (e.touches && e.touches.length) ? e.touches[0].clientX : e.clientX;
     return (px - rect.left) / rect.width;
   }
   let dragging = false;
