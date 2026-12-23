@@ -1025,7 +1025,7 @@
   .sl-arrow { font-size: 16px; color: var(--coral); margin-left: 16px; }
 
   /* ---- SERVICES ---- */
-  #services { background: var(--parchment); }
+  #services { background: var(--parchment); overflow: clip; overflow-clip-margin: 40px; }
   .services-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -2558,6 +2558,7 @@ function initWaveform(card) {
     .then(buf => wfCtx.decodeAudioData(buf))
     .then(decoded => {
       peaks = extractPeaks(decoded);
+      card._decodedDuration = decoded.duration;
       if (loading) loading.remove();
       drawWaveform(canvas, peaks, 0);
     })
@@ -2609,9 +2610,10 @@ document.querySelectorAll('.track-card').forEach(card => {
 
   function tick() {
     if (!audio.paused && audio.duration) {
-      const p = audio.currentTime / audio.duration;
+      const dur = card._decodedDuration || audio.duration;
+      const p = audio.currentTime / dur;
       if (card._wfDraw) card._wfDraw(p);
-      time.textContent = fmtTime(audio.currentTime) + ' / ' + fmtTime(audio.duration);
+      time.textContent = fmtTime(audio.currentTime) + ' / ' + fmtTime(dur);
     }
     rafId = requestAnimationFrame(tick);
   }
@@ -2638,14 +2640,16 @@ document.querySelectorAll('.track-card').forEach(card => {
     if (card._wfDraw) card._wfDraw(0);
   });
   audio.addEventListener('loadedmetadata', () => {
-    time.textContent = fmtTime(audio.currentTime) + ' / ' + fmtTime(audio.duration);
+    const dur = card._decodedDuration || audio.duration;
+    time.textContent = fmtTime(audio.currentTime) + ' / ' + fmtTime(dur);
   });
 
   // Click / drag waveform to seek
   function seekTo(ratio) {
     ratio = Math.min(Math.max(ratio, 0), 1);
     const doSeek = () => {
-      audio.currentTime = ratio * audio.duration;
+      const dur = card._decodedDuration || audio.duration;
+      audio.currentTime = ratio * dur;
       if (card._wfDraw) card._wfDraw(ratio);
     };
     if (audio.duration) doSeek();
