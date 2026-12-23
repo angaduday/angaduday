@@ -2236,11 +2236,11 @@ window.addEventListener('load', marginDoodlesWhenReady);
     if (!analyser) return;
     analyser.getByteFrequencyData(dataArr);
     const avg = dataArr.reduce((a,b) => a + b, 0) / dataArr.length / 255;
-    const scale = 1 + avg * 0.7;
-    const sw = (1.8 + avg * 2.5).toFixed(1);
-    const glow = avg > 0.15 ? 'drop-shadow(0 0 ' + (avg * 6).toFixed(1) + 'px currentColor)' : '';
+    const scale = 1 + avg * 0.35;
+    const sw = (1.8 + avg * 1.25).toFixed(1);
+    const glow = avg > 0.15 ? 'drop-shadow(0 0 ' + (avg * 3).toFixed(1) + 'px currentColor)' : '';
     document.querySelectorAll('.margin-doodles svg').forEach(svg => {
-      svg.style.opacity = Math.min(0.9, +svg.dataset.op + avg * 0.55).toFixed(3);
+      svg.style.opacity = Math.min(0.9, +svg.dataset.op + avg * 0.275).toFixed(3);
       svg.style.strokeWidth = sw;
       svg.style.filter = glow;
       svg.dataset.audioScale = scale.toFixed(3);
