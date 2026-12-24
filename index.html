@@ -1444,19 +1444,22 @@
   .footer-copy { font-size: 13px; }
   @media (max-width: 600px) { .hero-bio { font-size: 16px; } }
 
-  /* ---- CRUMPLED PAPER ---- scrolls with the page; the nav wears the same sheet */
-  :root { --crumple: 0.3; }
-  body { position: relative; }
-  body::after, nav::after {
-    content: '';
+  /* ---- RULED NOTEBOOK PAGE ---- faint lines printed under the text and cards */
+  :root { --rule: rgba(62, 98, 158, 0.15); --rule-margin: rgba(206, 92, 70, 0.26); }
+  :is(#credits, #contact, footer, .section-blend) { --rule: rgba(150, 176, 226, 0.09); --rule-margin: rgba(224, 122, 95, 0.2); }
+  .ruled { position: relative; isolation: isolate; }
+  .ruled-lines {
     position: absolute;
     inset: 0;
-    z-index: 90;
-    background: url("paper.webp") 0 0 / 1000px 1000px;
-    opacity: var(--crumple);
+    z-index: -1;
     pointer-events: none;
+    background:
+      linear-gradient(var(--rule-margin), var(--rule-margin)) 26px 0 / 1px 100% no-repeat,
+      linear-gradient(to bottom, transparent 31px, var(--rule) 31px) 0 var(--rule-y, 0px) / 100% 32px;
   }
-  nav::after { z-index: -1; }
+  @media (max-width: 760px) {
+    .ruled-lines { background-position: 9px 0, 0 var(--rule-y, 0px); }
+  }
 
   /* Small accent text, darkened to stay readable on the softer day paper */
   html:not([data-theme="dark"]) :is(#audio, #services) .section-label { color: #44705B; }
@@ -1483,6 +1486,10 @@
     overflow: visible;
     transition: transform 0.2s ease;
   }
+  /* links that stay on this page point up or down to where they lead */
+  .goes-up .link-mark { rotate: -45deg; }
+  .goes-down .link-mark { rotate: 135deg; }
+  #bgm-samples, #artist-production { scroll-margin-top: 84px; }
   a:hover .link-mark { transform: translate(3px, -3px) scale(1.12); }
   .sketch-btn:hover .link-mark { color: currentColor; }
 
@@ -1494,7 +1501,8 @@
     --parchment: #23253B;
     --charcoal:  #F3EADB;
     --warm-gray: #A9B1C6;
-    --crumple:   0.15;
+    --rule:        rgba(150, 176, 226, 0.09);
+    --rule-margin: rgba(224, 122, 95, 0.2);
     --mark:      #E07A5F;
     background: #171829;
   }
@@ -1624,11 +1632,11 @@ const SITE_DATA = {
   ],
 
   services: [
-    { name: "Score & BGM",        desc: "Full background score composition and production for film, web series, and documentary." },
-    { name: "Song Production",    desc: "End-to-end production for OSTs, singles, and album tracks. Arrangement, mixing, and mastering through delivery." },
-    { name: "Ad & Brand Music",   desc: "Music composition and production for advertising. Brief-first, fast turnaround." },
-    { name: "Sound Design",       desc: "Custom sound design and Foley for film, series, games, and branded content." },
-    { name: "Vocal Production",   desc: "Recording direction, tuning, comping, and vocal arrangement for songs and sync." },
+    { name: "Score & BGM",        desc: "Full background score composition and production for film, web series, and documentary.", link: "#bgm-samples" },
+    { name: "Song Production",    desc: "End-to-end production for OSTs, singles, and album tracks. Arrangement, mixing, and mastering through delivery.", link: "#artist-production" },
+    { name: "Ad & Brand Music",   desc: "Music composition and production for advertising. Brief-first, fast turnaround.", link: "#samples" },
+    { name: "Sound Design",       desc: "Custom sound design and Foley for film, series, games, and branded content.", link: "#contact" },
+    { name: "Vocal Production",   desc: "Recording direction, tuning, comping, and vocal arrangement for songs and sync.", link: "#contact" },
     { name: "Acapella Mixing",    desc: "Mixing, editing, and mastering through Raag & Tonic Productions.", link: "https://linktr.ee/raagtonicproductions" }
   ],
 
@@ -2116,7 +2124,7 @@ function trackCard(t, sub) {
 }
 
 document.getElementById('audioInner').innerHTML = `
-  <div class="audio-group reveal">
+  <div class="audio-group reveal" id="bgm-samples">
     <div class="group-label">BGM Samples</div>
     <div class="audio-cards-grid">${ws.bgmSamples.map(t => trackCard(t, 'Background score')).join('')}</div>
   </div>
@@ -2150,7 +2158,7 @@ document.getElementById('audioInner').innerHTML = `
         </div>
       </div>
 
-      <div class="feature-card">
+      <div class="feature-card" id="artist-production">
         ${sketch()}
         <div class="group-label" style="margin-bottom:6px;">Artist Production</div>
         ${ws.production.map(p => `
@@ -2173,7 +2181,7 @@ const svcIcons = [
   `<svg class="svc-icon" viewBox="0 0 36 36" aria-hidden="true"><rect x="14" y="4" width="8" height="18" rx="4" fill="none" stroke="#81B29A" stroke-width="1.4"/><path d="M8 18 C8 24, 12 30, 18 30 C24 30, 28 24, 28 18" fill="none" stroke="#81B29A" stroke-width="1.2" stroke-linecap="round"/><line x1="18" y1="30" x2="18" y2="34" stroke="#81B29A" stroke-width="1.2" stroke-linecap="round"/></svg>`
 ];
 document.getElementById('servicesGrid').innerHTML = d.services.map((s, i) => `
-  <${s.link ? `a href="${s.link}" target="_blank" rel="noopener"` : 'div'} class="svc-card reveal">
+  <${s.link ? `a href="${s.link}"${s.link[0] === '#' ? '' : ' target="_blank" rel="noopener"'}` : 'div'} class="svc-card reveal${s.link === '#contact' ? ' goes-down' : s.link && s.link[0] === '#' ? ' goes-up' : ''}">
     ${sketch()}
     ${svcIcons[i % svcIcons.length]}
     <div class="svc-name">${s.link ? linkTitle(s.name) : s.name}</div>
@@ -2182,6 +2190,23 @@ document.getElementById('servicesGrid').innerHTML = d.services.map((s, i) => `
 `).join('');
 
 document.querySelectorAll('.contact-btn').forEach(a => a.insertAdjacentHTML('beforeend', linkMark));
+
+// ---------- Ruled notebook page ----------
+(function() {
+  const hosts = [...document.querySelectorAll('body > section, body > footer, .section-blend, .musical-rest, body > .divider-hand')];
+  hosts.forEach(h => {
+    h.classList.add('ruled');
+    h.insertAdjacentHTML('afterbegin', '<div class="ruled-lines" aria-hidden="true"></div>');
+  });
+  // shift each section's lines so the spacing never breaks between sections
+  const align = () => hosts.forEach(h => {
+    const y = h.getBoundingClientRect().top + window.scrollY;
+    h.firstElementChild.style.setProperty('--rule-y', (-(y % 32)).toFixed(2) + 'px');
+  });
+  align();
+  if (window.ResizeObserver) new ResizeObserver(align).observe(document.body);
+  else window.addEventListener('resize', align, { passive: true });
+})();
 
 // ---------- Margin notebook doodles: sparse marks along edges ----------
 const MARGIN_MARKS = [
