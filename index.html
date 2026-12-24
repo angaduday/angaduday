@@ -1486,7 +1486,20 @@
   /* ---- ROWS ---- every row fills the full width, split evenly (see balanceRows) */
   .balanced:not(.hc-hidden) { display: flex; flex-wrap: wrap; }
   .balanced > * { flex: 0 0 auto; min-width: 0; width: var(--cell, 100%); }
-  .ad-tag { text-align: center; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+  .ad-grid { gap: 14px; }
+  .ad-tag {
+    text-align: center;
+    white-space: nowrap;
+    padding: 17px 8px 15px;
+    font-family: var(--font-hand);
+    font-size: 30px;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    background: #212234;
+    border: 2px solid rgba(224, 122, 95, 0.7);
+  }
+  .ad-tag:nth-child(even) { border-color: rgba(129, 178, 154, 0.7); }
+  @media (max-width: 600px) { .ad-grid { gap: 10px; } .ad-tag { font-size: 21px; padding: 14px 4px 12px; } }
   .contact-btn { justify-content: center; }
   .nb { white-space: nowrap; }
   .feature-links a:not(:only-child) { flex: 1 1 auto; text-align: center; }
@@ -1698,10 +1711,10 @@ const SITE_DATA = {
       { id: "nAIqRseD1J8", title: "Reebok Sole Fury" },
       { id: "5GfJ9KWYCfI", title: "Policybazaar" }
     ],
-    // optional: cover: "file.jpg" puts a cover image on the card
+    // the cover shows up by itself once that file is in the site folder
     instagram: [
-      { url: "https://www.instagram.com/p/DZxToZ_NebO/", brand: "Asian Paints",         title: "The Story Behind the Fastest Indian" },
-      { url: "https://www.instagram.com/p/DTQDRFEiX_G/", brand: "Mahindra Lifespaces", title: "Mahindra Blossom" }
+      { url: "https://www.instagram.com/p/DZxToZ_NebO/", brand: "Asian Paints",         title: "The Story Behind the Fastest Indian", cover: "cover-asian-paints.jpg" },
+      { url: "https://www.instagram.com/p/DTQDRFEiX_G/", brand: "Mahindra Lifespaces", title: "Mahindra Blossom", cover: "cover-mahindra.jpg" }
     ],
     audioSamples:{ label: "Other Work Sample Audio",         url: "https://drive.google.com/drive/folders/1XE6NDIdek2jAPjFJHQ3eJUpq20zaleXR?usp=sharing" },
     bgmSamples: [
@@ -2119,7 +2132,7 @@ document.getElementById('samplesInner').innerHTML = `
     <div class="group-label">Instagram Highlights</div>
     <div class="ig-grid" id="igGrid">
       ${ws.instagram.map(p => `<a class="ig-card" href="${p.url}" target="_blank" rel="noopener">${sketch()}
-        <span class="ig-poster"${p.cover ? ` style="background-image:url('${p.cover}');color:#FAF3E8"` : ''}><svg class="ig-play" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="30" cy="30" r="27" stroke-dasharray="4 3"/><path d="M24 18 L44 30 L24 42 Z"/></svg></span>
+        <span class="ig-poster" data-cover="${p.cover || ''}"><svg class="ig-play" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="30" cy="30" r="27" stroke-dasharray="4 3"/><path d="M24 18 L44 30 L24 42 Z"/></svg></span>
         <span class="ig-info">
           <span class="ig-brand">${p.brand}</span>
           <span class="ig-title">${p.title}</span>
@@ -2240,17 +2253,23 @@ document.getElementById('servicesGrid').innerHTML = d.services.map((s, i) => `
   </${s.link ? 'a' : 'div'}>
 `).join('');
 
+document.querySelectorAll('.ig-poster[data-cover]').forEach(el => {
+  if (!el.dataset.cover) return;
+  const img = new Image();
+  img.onload = () => { el.style.backgroundImage = `linear-gradient(rgba(26,27,46,0.25), rgba(26,27,46,0.25)), url("${el.dataset.cover}")`; el.style.color = '#FAF3E8'; };
+  img.src = el.dataset.cover;
+});
 document.querySelectorAll('.contact-btn').forEach(a => a.insertAdjacentHTML('beforeend', linkMark));
 
 // ---------- Balanced rows: no lone item left on a last line ----------
 (function() {
   // [selector, narrowest an item may get, most items in a row]
-  const ROWS = [
-    ['.credits-grid', 330, 3], ['.ad-grid', 148, 9], ['.audio-cards-grid', 300, 5],
+  const rowRules = () => [
+    ['.credits-grid', 330, 3], ['.ad-grid', window.innerWidth <= 600 ? 150 : 225, 5], ['.audio-cards-grid', 300, 5],
     ['.more-grid', 280, 3], ['.services-grid', 235, 6], ['.contact-buttons', 250, 2], ['.ig-grid', 310, 2],
   ];
   function balanceRows() {
-    ROWS.forEach(([sel, min, most]) => document.querySelectorAll(sel).forEach(grid => {
+    rowRules().forEach(([sel, min, most]) => document.querySelectorAll(sel).forEach(grid => {
       const items = [...grid.children], n = items.length;
       if (!n) return;
       grid.classList.add('balanced');
