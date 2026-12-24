@@ -796,14 +796,18 @@
   }
   .ig-card:nth-child(even) { --tint: var(--sage); }
   .ig-poster {
-    flex: 0 0 132px;
-    height: 172px;
+    flex: 0 0 168px;
+    height: 221px;
     display: grid;
     place-items: center;
     color: var(--tint);
     background: color-mix(in srgb, var(--tint) 24%, var(--parchment)) center / cover;
   }
   .ig-play { width: 64px; height: 64px; transition: transform 0.25s ease; }
+  /* with a real cover, the play button moves to the corner so the artwork stays readable */
+  .ig-poster.has-cover { place-items: end; padding: 8px; }
+  .has-cover .ig-play { width: 42px; height: 42px; border-radius: 50%; background: rgba(26, 27, 46, 0.72); }
+  @media (max-width: 600px) { .ig-poster.has-cover { padding: 5px; } .has-cover .ig-play { width: 30px; height: 30px; } }
   .ig-card:hover .ig-play { transform: scale(1.1) rotate(8deg); }
   .ig-info { display: flex; flex-direction: column; min-width: 0; padding: 6px 8px 4px 0; }
   .ig-brand { font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--warm-gray); }
@@ -1430,7 +1434,7 @@
     .video-card { flex-basis: 180px; }
     .track-card { padding: 18px; gap: 16px; }
     .ig-card { gap: 16px; padding: 14px; }
-    .ig-poster { flex-basis: 104px; height: 150px; }
+    .ig-poster { flex-basis: 128px; height: 168px; }
     .ig-title { font-size: 29px; }
     footer { padding: 0 20px 24px; }
   }
@@ -2256,7 +2260,7 @@ document.getElementById('servicesGrid').innerHTML = d.services.map((s, i) => `
 document.querySelectorAll('.ig-poster[data-cover]').forEach(el => {
   if (!el.dataset.cover) return;
   const img = new Image();
-  img.onload = () => { el.style.backgroundImage = `linear-gradient(rgba(26,27,46,0.25), rgba(26,27,46,0.25)), url("${el.dataset.cover}")`; el.style.color = '#FAF3E8'; };
+  img.onload = () => { el.style.backgroundImage = `url("${el.dataset.cover}")`; el.style.color = '#FAF3E8'; el.classList.add('has-cover'); };
   img.src = el.dataset.cover;
 });
 document.querySelectorAll('.contact-btn').forEach(a => a.insertAdjacentHTML('beforeend', linkMark));
