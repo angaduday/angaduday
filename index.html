@@ -789,28 +789,31 @@
     max-width: 280px;
     padding: 8px;
   }
-  .ig-frame { position: relative; container-type: inline-size; }
-  .ig-frame iframe {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: calc(125cqw + 206px); /* 4:5 post plus Instagram's own header and footer */
-    border: 0;
-    color-scheme: light;
+  .ig-grid .instagram-media {
+    margin: 0 !important;
+    min-width: 200px !important;
+    max-width: 264px !important;
+    width: 100% !important;
   }
-  /* sits behind the post, so it only shows if Instagram is blocked or offline */
-  .ig-fallback {
-    position: absolute;
-    inset: 0;
+  /* Instagram's frame stays unseen until it has really loaded; if it is blocked, our own card remains */
+  .ig-grid iframe.instagram-media:not(.instagram-media-rendered) { position: absolute !important; opacity: 0 !important; pointer-events: none; }
+  .ig-tile {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    text-align: center;
-    font-size: 17px;
-    color: var(--charcoal);
+    flex-direction: column;
+    min-height: 380px;
+    padding: 22px 20px 20px;
+    background: #E9967F;
+    color: #1A1B2E;
     text-decoration: none;
+    --mark: #1A1B2E;
   }
+  .ig-card:nth-child(even) .ig-tile { background: #93BFA9; }
+  .ig-brand { font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+  .ig-title { font-family: var(--font-hand); font-size: 38px; line-height: 1.05; margin-top: 12px; text-wrap: balance; }
+  .ig-play { width: 76px; height: 76px; margin: auto; padding: 14px 0; box-sizing: content-box; transition: transform 0.25s ease; }
+  .ig-tile:hover .ig-play { transform: scale(1.1) rotate(8deg); }
+  .ig-open { font-size: 16px; font-weight: 500; }
+  .ig-tile:focus-visible { outline: 2px dashed var(--coral); outline-offset: 3px; }
 
   /* ---- AUDIO ---- */
   #audio {
@@ -1465,6 +1468,23 @@
   .footer-copy { font-size: 13px; }
   @media (max-width: 600px) { .hero-bio { font-size: 16px; } }
 
+  /* ---- SPACE BETWEEN SECTIONS ---- */
+  #credits  { padding-top: 48px; padding-bottom: 24px; }
+  #samples  { padding-top: 32px; padding-bottom: 48px; }
+  #audio    { padding-top: 48px; padding-bottom: 40px; }
+  #services { padding-top: 40px; padding-bottom: 40px; }
+  #contact  { padding-top: 40px; }
+  .section-blend { height: 88px; }
+  .musical-rest { padding-top: 16px; padding-bottom: 16px; }
+  .credits-group:last-child, .audio-group:last-child { margin-bottom: 0; }
+  section { scroll-margin-top: 32px; } /* menu jumps land with the heading clear of the nav */
+  @media (max-width: 600px) {
+    #credits, #samples, #audio, #services, #contact { padding-top: 32px; }
+    #samples, #audio, #services { padding-bottom: 36px; }
+    .section-blend { height: 76px; }
+    .musical-rest { padding-top: 10px; padding-bottom: 10px; }
+  }
+
   /* ---- ROWS ---- every row fills the full width, split evenly (see balanceRows) */
   .balanced:not(.hc-hidden) { display: flex; flex-wrap: wrap; }
   .balanced > * { flex: 0 0 auto; min-width: 0; width: var(--cell, 100%); }
@@ -1648,7 +1668,7 @@ const SITE_DATA = {
   ],
 
   advertising: [
-    "Tata Trent: Westside", "Titan", "Reebok India", "Piramal", "Policybazaar", "Candy\u2019d Closet", "Mahindra Lifespaces", "BARE Bombay"
+    "Tata Trent: Westside", "Asian Paints", "Titan", "Reebok India", "Piramal", "Policybazaar", "Candy\u2019d Closet", "Mahindra Lifespaces", "BARE Bombay"
   ],
 
   events: [
@@ -1681,8 +1701,8 @@ const SITE_DATA = {
       { id: "5GfJ9KWYCfI", title: "Policybazaar" }
     ],
     instagram: [
-      "https://www.instagram.com/p/DZxToZ_NebO/",
-      "https://www.instagram.com/p/DTQDRFEiX_G/"
+      { url: "https://www.instagram.com/p/DZxToZ_NebO/", brand: "Asian Paints",         title: "The Story Behind the Fastest Indian" },
+      { url: "https://www.instagram.com/p/DTQDRFEiX_G/", brand: "Mahindra Lifespaces", title: "Mahindra Blossom" }
     ],
     audioSamples:{ label: "Other Work Sample Audio",         url: "https://drive.google.com/drive/folders/1XE6NDIdek2jAPjFJHQ3eJUpq20zaleXR?usp=sharing" },
     bgmSamples: [
@@ -2099,7 +2119,12 @@ document.getElementById('samplesInner').innerHTML = `
   <div class="ig-block reveal">
     <div class="group-label">Instagram Highlights</div>
     <div class="ig-grid" id="igGrid">
-      ${ws.instagram.map(url => `<div class="ig-card">${sketch()}<div class="ig-frame"><a class="ig-fallback" href="${url}" target="_blank" rel="noopener"><span>${linkTitle('Watch on Instagram')}</span></a><iframe data-src="${url}embed/" title="Instagram post" scrolling="no" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture"></iframe></div></div>`).join('')}
+      ${ws.instagram.map(p => `<div class="ig-card">${sketch()}<blockquote class="instagram-media" data-instgrm-permalink="${p.url}" data-instgrm-version="14"><a class="ig-tile" href="${p.url}" target="_blank" rel="noopener">
+        <span class="ig-brand">${p.brand}</span>
+        <span class="ig-title">${p.title}</span>
+        <svg class="ig-play" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="30" cy="30" r="27" stroke-dasharray="4 3"/><path d="M24 18 L44 30 L24 42 Z"/></svg>
+        <span class="ig-open">${linkTitle('Watch on Instagram')}</span>
+      </a></blockquote></div>`).join('')}
     </div>
   </div>
 `;
@@ -2220,7 +2245,7 @@ document.querySelectorAll('.contact-btn').forEach(a => a.insertAdjacentHTML('bef
 (function() {
   // [selector, narrowest an item may get, most items in a row]
   const ROWS = [
-    ['.credits-grid', 330, 3], ['.ad-grid', 160, 8], ['.audio-cards-grid', 300, 5],
+    ['.credits-grid', 330, 3], ['.ad-grid', 148, 9], ['.audio-cards-grid', 300, 5],
     ['.more-grid', 280, 3], ['.services-grid', 235, 6], ['.contact-buttons', 250, 2],
   ];
   function balanceRows() {
@@ -2990,7 +3015,10 @@ document.querySelectorAll('.track-card').forEach(card => {
     const igObs = new IntersectionObserver((entries, obs) => {
       entries.forEach(e => {
         if (e.isIntersecting) {
-          igBlock.querySelectorAll('iframe[data-src]').forEach(f => { f.src = f.dataset.src; f.removeAttribute('data-src'); });
+          const s = document.createElement('script');
+          s.src = 'https://www.instagram.com/embed.js';
+          s.async = true;
+          document.body.appendChild(s);
           obs.unobserve(e.target);
         }
       });
