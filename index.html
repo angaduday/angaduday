@@ -789,11 +789,27 @@
     max-width: 280px;
     padding: 8px;
   }
-  .ig-grid .instagram-media {
-    margin: 0 !important;
-    min-width: 200px !important;
-    max-width: 264px !important;
-    width: 100% !important;
+  .ig-frame { position: relative; container-type: inline-size; }
+  .ig-frame iframe {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: calc(125cqw + 206px); /* 4:5 post plus Instagram's own header and footer */
+    border: 0;
+    color-scheme: light;
+  }
+  /* sits behind the post, so it only shows if Instagram is blocked or offline */
+  .ig-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+    font-size: 17px;
+    color: var(--charcoal);
+    text-decoration: none;
   }
 
   /* ---- AUDIO ---- */
@@ -2083,7 +2099,7 @@ document.getElementById('samplesInner').innerHTML = `
   <div class="ig-block reveal">
     <div class="group-label">Instagram Highlights</div>
     <div class="ig-grid" id="igGrid">
-      ${ws.instagram.map(url => `<div class="ig-card">${sketch()}<blockquote class="instagram-media" data-instgrm-permalink="${url}" data-instgrm-version="14"></blockquote></div>`).join('')}
+      ${ws.instagram.map(url => `<div class="ig-card">${sketch()}<div class="ig-frame"><a class="ig-fallback" href="${url}" target="_blank" rel="noopener"><span>${linkTitle('Watch on Instagram')}</span></a><iframe data-src="${url}embed/" title="Instagram post" scrolling="no" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture"></iframe></div></div>`).join('')}
     </div>
   </div>
 `;
@@ -2928,8 +2944,8 @@ document.querySelectorAll('.track-card').forEach(card => {
   btn.addEventListener('click', () => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem('theme', next); } catch (e) {}
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (document.startViewTransition && !calm) document.startViewTransition(() => apply(next));
+    // a plain crossfade, nothing moves, so it also runs with Reduce Motion on
+    if (document.startViewTransition) document.startViewTransition(() => apply(next));
     else apply(next);
   });
   system.addEventListener('change', e => {
@@ -2974,10 +2990,7 @@ document.querySelectorAll('.track-card').forEach(card => {
     const igObs = new IntersectionObserver((entries, obs) => {
       entries.forEach(e => {
         if (e.isIntersecting) {
-          const s = document.createElement('script');
-          s.src = 'https://www.instagram.com/embed.js';
-          s.async = true;
-          document.body.appendChild(s);
+          igBlock.querySelectorAll('iframe[data-src]').forEach(f => { f.src = f.dataset.src; f.removeAttribute('data-src'); });
           obs.unobserve(e.target);
         }
       });
