@@ -1486,20 +1486,20 @@
   /* ---- ROWS ---- every row fills the full width, split evenly (see balanceRows) */
   .balanced:not(.hc-hidden) { display: flex; flex-wrap: wrap; }
   .balanced > * { flex: 0 0 auto; min-width: 0; width: var(--cell, 100%); }
-  .ad-grid { gap: 14px; }
+  .ad-grid { gap: 12px; }
   .ad-tag {
     text-align: center;
     white-space: nowrap;
-    padding: 17px 8px 15px;
+    padding: 12px 8px 10px;
     font-family: var(--font-hand);
-    font-size: 30px;
+    font-size: 23px;
     line-height: 1;
     letter-spacing: 0.02em;
     background: #212234;
-    border: 2px solid rgba(224, 122, 95, 0.7);
+    border: 1.5px solid rgba(224, 122, 95, 0.5);
   }
-  .ad-tag:nth-child(even) { border-color: rgba(129, 178, 154, 0.7); }
-  @media (max-width: 600px) { .ad-grid { gap: 10px; } .ad-tag { font-size: 21px; padding: 14px 4px 12px; } }
+  .ad-tag:nth-child(even) { border-color: rgba(129, 178, 154, 0.5); }
+  @media (max-width: 600px) { .ad-grid { gap: 10px; } .ad-tag { font-size: 19px; padding: 11px 4px 9px; } }
   .contact-btn { justify-content: center; }
   .nb { white-space: nowrap; }
   .feature-links a:not(:only-child) { flex: 1 1 auto; text-align: center; }
