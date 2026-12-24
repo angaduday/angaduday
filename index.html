@@ -1049,6 +1049,8 @@
     transition: transform 0.2s;
   }
 
+  a.svc-card { color: inherit; text-decoration: none; }
+  a.svc-card:focus-visible { outline: 2px dashed var(--coral); outline-offset: 4px; }
   .svc-icon { width: 28px; height: 28px; margin-bottom: 12px; opacity: 0.7; }
   .svc-name { font-size: 24px; font-weight: 600; color: var(--charcoal); margin-bottom: 8px; }
   .svc-desc { font-size: 30px; font-weight: 400; color: #3d3f52; line-height: 1.7; }
@@ -1363,7 +1365,7 @@
     transition: transform 0.25s ease, background 0.2s, box-shadow 0.25s ease;
   }
   /* static end-state (what you get with Reduce Motion on); the shake plays on top otherwise */
-  .credit-card:hover, .video-card:hover {
+  .credit-card:hover, .video-card:hover, a.svc-card:hover {
     transform: translate3d(-5px, -5px, 0) rotate(-0.5deg);
     box-shadow: 9px 9px 0 rgba(224, 122, 95, 0.4);
     animation: hoverShake 0.5s ease-out forwards;
@@ -1604,7 +1606,7 @@ const SITE_DATA = {
     { name: "Ad & Brand Music",   desc: "Music composition and production for advertising. Brief-first, fast turnaround." },
     { name: "Sound Design",       desc: "Custom sound design and Foley for film, series, games, and branded content." },
     { name: "Vocal Production",   desc: "Recording direction, tuning, comping, and vocal arrangement for songs and sync." },
-    { name: "Acapella Mixing",    desc: "Mixing, editing, and mastering through Raag & Tonic Productions." }
+    { name: "Acapella Mixing",    desc: "Mixing, editing, and mastering through Raag & Tonic Productions.", link: "https://linktr.ee/raagtonicproductions" }
   ],
 
   // Work samples — single-link categories collapse to one row, no sub-label
@@ -2139,12 +2141,12 @@ const svcIcons = [
   `<svg class="svc-icon" viewBox="0 0 36 36" aria-hidden="true"><rect x="14" y="4" width="8" height="18" rx="4" fill="none" stroke="#81B29A" stroke-width="1.4"/><path d="M8 18 C8 24, 12 30, 18 30 C24 30, 28 24, 28 18" fill="none" stroke="#81B29A" stroke-width="1.2" stroke-linecap="round"/><line x1="18" y1="30" x2="18" y2="34" stroke="#81B29A" stroke-width="1.2" stroke-linecap="round"/></svg>`
 ];
 document.getElementById('servicesGrid').innerHTML = d.services.map((s, i) => `
-  <div class="svc-card reveal">
+  <${s.link ? `a href="${s.link}" target="_blank" rel="noopener"` : 'div'} class="svc-card reveal">
     ${sketch()}
     ${svcIcons[i % svcIcons.length]}
-    <div class="svc-name">${s.name}</div>
+    <div class="svc-name">${s.name}${s.link ? '&nbsp;↗' : ''}</div>
     <p class="svc-desc">${s.desc}</p>
-  </div>
+  </${s.link ? 'a' : 'div'}>
 `).join('');
 
 // ---------- Margin notebook doodles: sparse marks along edges ----------
