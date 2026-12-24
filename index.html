@@ -500,9 +500,9 @@
     position: absolute;
     bottom: 0;
     left: 0;
-    right: 20%;
+    right: 0;
     border-bottom: 2px solid rgba(43, 45, 66, 0.22);
-    transform: rotate(-0.3deg);
+    transform: rotate(-0.2deg);
   }
   .group-label.accent { color: #A64830; } /* darker coral: readable on cream */
 
@@ -1449,6 +1449,16 @@
   .footer-copy { font-size: 13px; }
   @media (max-width: 600px) { .hero-bio { font-size: 16px; } }
 
+  /* ---- ROWS ---- every row fills the full width, split evenly (see balanceRows) */
+  .balanced:not(.hc-hidden) { display: flex; flex-wrap: wrap; }
+  .balanced > * { flex: 0 0 auto; min-width: 0; width: var(--cell, 100%); }
+  .ad-tag { text-align: center; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+  .contact-btn { justify-content: center; }
+  .nb { white-space: nowrap; }
+  .feature-links a:not(:only-child) { flex: 1 1 auto; text-align: center; }
+  .section-title, .credit-title, .svc-name, .track-title, .feature-title, .video-label, .hero-tag, .hero-bio, .hero-credits { text-wrap: balance; }
+  .section-subtitle, .svc-desc, .credit-role, .feature-meta, .contact-wrap p { text-wrap: pretty; }
+
   /* ---- PAPER ---- scanned sheet, very faint, under the text and cards */
   :root { --paper: url("paper-day.webp"); }
   :is(#credits, #contact, footer, .section-blend) { --paper: url("paper-night.webp"); }
@@ -1555,7 +1565,7 @@
     /* the links fill the bar on phones, so the button floats just under it */
     .theme-toggle { top: 66px; right: 12px; background: var(--parchment); box-shadow: 0 0 0 1.5px var(--charcoal); }
   }
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.7s; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 1.2s; }
 </style>
 </head>
 <body>
@@ -1633,10 +1643,10 @@ const SITE_DATA = {
   services: [
     { name: "Score & BGM",        desc: "Full background score composition and production for film, web series, and documentary.", link: "#bgm-samples" },
     { name: "Song Production",    desc: "End-to-end production for OSTs, singles, and album tracks. Arrangement, mixing, and mastering through delivery.", link: "#artist-production" },
-    { name: "Ad & Brand Music",   desc: "Music composition and production for advertising. Brief-first, fast turnaround.", link: "#samples" },
+    { name: "Ad & Brand Music",   desc: "Music composition and production for advertising. <span class='nb'>Brief-first</span>, fast turnaround.", link: "#samples" },
     { name: "Sound Design",       desc: "Custom sound design and Foley for film, series, games, and branded content.", link: "#contact" },
     { name: "Vocal Production",   desc: "Recording direction, tuning, comping, and vocal arrangement for songs and sync.", link: "#contact" },
-    { name: "Acapella Mixing",    desc: "Mixing, editing, and mastering through Raag & Tonic Productions.", link: "https://linktr.ee/raagtonicproductions" }
+    { name: "Acapella Mixing",    desc: "Mixing, editing, and mastering through <span class='nb'>Raag & Tonic</span> Productions.", link: "https://linktr.ee/raagtonicproductions" }
   ],
 
   // Work samples — single-link categories collapse to one row, no sub-label
@@ -2189,6 +2199,43 @@ document.getElementById('servicesGrid').innerHTML = d.services.map((s, i) => `
 `).join('');
 
 document.querySelectorAll('.contact-btn').forEach(a => a.insertAdjacentHTML('beforeend', linkMark));
+
+// ---------- Balanced rows: no lone item left on a last line ----------
+(function() {
+  // [selector, narrowest an item may get, most items in a row]
+  const ROWS = [
+    ['.credits-grid', 330, 3], ['.ad-grid', 160, 8], ['.audio-cards-grid', 300, 5],
+    ['.more-grid', 280, 3], ['.services-grid', 235, 6], ['.contact-buttons', 250, 2],
+  ];
+  function balanceRows() {
+    ROWS.forEach(([sel, min, most]) => document.querySelectorAll(sel).forEach(grid => {
+      const items = [...grid.children], n = items.length;
+      if (!n) return;
+      grid.classList.add('balanced');
+      const width = grid.clientWidth || grid.parentElement.clientWidth;
+      const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+      const fit = Math.max(1, Math.min(most, Math.floor((width + gap) / (min + gap))));
+      const rows = Math.ceil(n / fit);
+      let i = 0;
+      for (let r = 0; r < rows; r++) {
+        const k = Math.ceil((n - i) / (rows - r)); // fuller rows first
+        for (let j = 0; j < k; j++, i++) items[i].style.setProperty('--cell', `calc((100% - ${gap * (k - 1)}px) / ${k} - 0.02px)`);
+      }
+    }));
+    // waveforms are painted to fit their card, so repaint at the new width
+    document.querySelectorAll('.track-card').forEach(card => {
+      const a = card.querySelector('.bgm-audio');
+      if (card._wfDraw) card._wfDraw(a && a.duration ? a.currentTime / a.duration : 0);
+    });
+  }
+  balanceRows();
+  let width = window.innerWidth;
+  window.addEventListener('resize', () => {
+    if (window.innerWidth === width) return;
+    width = window.innerWidth;
+    balanceRows();
+  }, { passive: true });
+})();
 
 // ---------- Paper sheet behind every section ----------
 (function() {
