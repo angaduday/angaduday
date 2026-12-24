@@ -1464,6 +1464,28 @@
   html:not([data-theme="dark"]) .status-badge { background: #4A7560; }
   html:not([data-theme="dark"]) :is(#samples .section-label, #samples .section-subtitle, .track-sub, .track-time, .feature-meta) { color: #505870; }
 
+  /* ---- LINK INDICATOR ---- coral arrow = opens something, underline under the title on cards */
+  :root { --mark: #B24E32; }
+  :is(#credits, #contact, footer) { --mark: #E07A5F; }
+  #contact .btn-coral { --mark: #B24E32; }
+  .link-text {
+    text-decoration: underline solid var(--mark) 1.5px;
+    text-underline-offset: 0.2em;
+  }
+  .link-end { white-space: nowrap; }
+  .link-mark {
+    display: inline-block;
+    width: 0.78em; height: 0.78em;
+    min-width: 14px; min-height: 14px;
+    margin-left: 0.32em;
+    vertical-align: -0.03em;
+    color: var(--mark);
+    overflow: visible;
+    transition: transform 0.2s ease;
+  }
+  a:hover .link-mark { transform: translate(3px, -3px) scale(1.12); }
+  .sketch-btn:hover .link-mark { color: currentColor; }
+
   /* ---- NIGHT MODE ---- */
   html { color-scheme: light; }
   html[data-theme="dark"] {
@@ -1473,6 +1495,7 @@
     --charcoal:  #F3EADB;
     --warm-gray: #A9B1C6;
     --crumple:   0.15;
+    --mark:      #E07A5F;
     background: #171829;
   }
   /* These sections are dark in both modes, so they keep the original palette */
@@ -1967,6 +1990,15 @@ window.addEventListener('resize', () => {
   buildMarquee();
 }, { passive: true });
 
+// ---------- Link indicator: the same mark on everything that opens a page ----------
+const linkMark = '<svg class="link-mark" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 16.8 C7 12.6, 11.4 8.6, 16.2 4"/><path d="M6.8 3.8 C10 3.2, 13.4 3.4, 16.6 3.4 C16.4 6.8, 16.8 10, 16 13.2"/></svg>';
+// keeps the arrow on the same line as the last word
+const linkLabel = (text, cls = '') => {
+  const cut = text.lastIndexOf(' ') + 1;
+  return `<span class="${cls}">${text.slice(0, cut)}</span><span class="link-end"><span class="${cls}">${text.slice(cut)}</span>${linkMark}</span>`;
+};
+const linkTitle = text => linkLabel(text, 'link-text');
+
 // ---------- Credits ----------
 function creditCard(c) {
   const wrap = c.link ? `href="${c.link}" target="_blank"` : '';
@@ -1974,7 +2006,7 @@ function creditCard(c) {
   return `<${tag} class="credit-card${c.featured ? ' featured' : ''}" ${wrap}>
     ${sketch()}${c.featured ? cornerWave : ''}
     <div class="credit-platform">${c.platform}${c.year ? ' · ' + c.year : ''}</div>
-    <div class="credit-title">${c.title}${c.link ? ' ↗' : ''}</div>
+    <div class="credit-title">${c.link ? linkTitle(c.title) : c.title}</div>
     <div class="credit-role">${c.role}</div>
   </${tag}>`;
 }
@@ -2020,7 +2052,7 @@ document.getElementById('samplesInner').innerHTML = `
                 <img src="https://img.youtube.com/vi/${v.id}/mqdefault.jpg" alt="${v.title}" loading="lazy">
                 ${playDoodle}
               </div>
-              <div class="video-info"><div class="video-label">${v.title}</div></div>
+              <div class="video-info"><div class="video-label">${linkTitle(v.title)}</div></div>
             </a>`).join('')}
         </div>
       </div>
@@ -2028,7 +2060,7 @@ document.getElementById('samplesInner').innerHTML = `
         <svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
     </div>
-    <a class="yt-playlist-link" href="${ws.playlist.url}" target="_blank">View full playlist ↗</a>
+    <a class="yt-playlist-link" href="${ws.playlist.url}" target="_blank">${linkTitle('View full playlist')}</a>
   </div>
 
   <div class="ig-block reveal">
@@ -2103,7 +2135,7 @@ document.getElementById('audioInner').innerHTML = `
         ${sketch()}
         <div class="feature-title">${ws.upcoming.title}</div>
         <div class="feature-meta">${ws.upcoming.type} · ${ws.upcoming.role}<span class="status-badge">${ws.upcoming.status}</span></div>
-        <div class="feature-links"><a class="sketch-btn" href="${ws.upcoming.trailerUrl}" target="_blank">Watch Trailer ↗</a></div>
+        <div class="feature-links"><a class="sketch-btn" href="${ws.upcoming.trailerUrl}" target="_blank">${linkLabel('Watch Trailer')}</a></div>
       </div>
 
       <div class="feature-card">
@@ -2112,9 +2144,9 @@ document.getElementById('audioInner').innerHTML = `
         <div class="feature-title">On Fire</div>
         <div class="feature-meta">Original Single</div>
         <div class="feature-links">
-          <a class="sketch-btn" href="${ws.onFire.youtube}" target="_blank">YouTube</a>
-          <a class="sketch-btn" href="${ws.onFire.spotify}" target="_blank">Spotify</a>
-          <a class="sketch-btn" href="${ws.onFire.appleMusic}" target="_blank">Apple Music</a>
+          <a class="sketch-btn" href="${ws.onFire.youtube}" target="_blank">${linkLabel('YouTube')}</a>
+          <a class="sketch-btn" href="${ws.onFire.spotify}" target="_blank">${linkLabel('Spotify')}</a>
+          <a class="sketch-btn" href="${ws.onFire.appleMusic}" target="_blank">${linkLabel('Apple Music')}</a>
         </div>
       </div>
 
@@ -2123,8 +2155,8 @@ document.getElementById('audioInner').innerHTML = `
         <div class="group-label" style="margin-bottom:6px;">Artist Production</div>
         ${ws.production.map(p => `
           <a class="sample-link" href="${p.url}" target="_blank">
-            <span class="sl-name">${p.name}</span>
-            <span class="sl-arrow">↗</span>
+            <span class="sl-name link-text">${p.name}</span>
+            <span class="sl-arrow">${linkMark}</span>
           </a>`).join('')}
       </div>
 
@@ -2144,10 +2176,12 @@ document.getElementById('servicesGrid').innerHTML = d.services.map((s, i) => `
   <${s.link ? `a href="${s.link}" target="_blank" rel="noopener"` : 'div'} class="svc-card reveal">
     ${sketch()}
     ${svcIcons[i % svcIcons.length]}
-    <div class="svc-name">${s.name}${s.link ? '&nbsp;↗' : ''}</div>
+    <div class="svc-name">${s.link ? linkTitle(s.name) : s.name}</div>
     <p class="svc-desc">${s.desc}</p>
   </${s.link ? 'a' : 'div'}>
 `).join('');
+
+document.querySelectorAll('.contact-btn').forEach(a => a.insertAdjacentHTML('beforeend', linkMark));
 
 // ---------- Margin notebook doodles: sparse marks along edges ----------
 const MARGIN_MARKS = [
