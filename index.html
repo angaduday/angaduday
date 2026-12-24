@@ -784,36 +784,32 @@
   .ig-grid { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
   .ig-card {
     position: relative;
-    background: var(--cream);
-    flex: 1 1 220px;
-    max-width: 280px;
-    padding: 8px;
-  }
-  .ig-grid .instagram-media {
-    margin: 0 !important;
-    min-width: 200px !important;
-    max-width: 264px !important;
-    width: 100% !important;
-  }
-  /* Instagram's frame stays unseen until it has really loaded; if it is blocked, our own card remains */
-  .ig-grid iframe.instagram-media:not(.instagram-media-rendered) { position: absolute !important; opacity: 0 !important; pointer-events: none; }
-  .ig-tile {
     display: flex;
-    flex-direction: column;
-    min-height: 380px;
-    padding: 22px 20px 20px;
-    background: #E9967F;
-    color: #1A1B2E;
+    gap: 24px;
+    padding: 18px;
+    background: var(--cream);
+    color: var(--charcoal);
     text-decoration: none;
-    --mark: #1A1B2E;
+    isolation: isolate;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    --tint: var(--coral);
   }
-  .ig-card:nth-child(even) .ig-tile { background: #93BFA9; }
-  .ig-brand { font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
-  .ig-title { font-family: var(--font-hand); font-size: 38px; line-height: 1.05; margin-top: 12px; text-wrap: balance; }
-  .ig-play { width: 76px; height: 76px; margin: auto; padding: 14px 0; box-sizing: content-box; transition: transform 0.25s ease; }
-  .ig-tile:hover .ig-play { transform: scale(1.1) rotate(8deg); }
-  .ig-open { font-size: 16px; font-weight: 500; }
-  .ig-tile:focus-visible { outline: 2px dashed var(--coral); outline-offset: 3px; }
+  .ig-card:nth-child(even) { --tint: var(--sage); }
+  .ig-poster {
+    flex: 0 0 132px;
+    height: 172px;
+    display: grid;
+    place-items: center;
+    color: var(--tint);
+    background: color-mix(in srgb, var(--tint) 24%, var(--parchment)) center / cover;
+  }
+  .ig-play { width: 64px; height: 64px; transition: transform 0.25s ease; }
+  .ig-card:hover .ig-play { transform: scale(1.1) rotate(8deg); }
+  .ig-info { display: flex; flex-direction: column; min-width: 0; padding: 6px 8px 4px 0; }
+  .ig-brand { font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--warm-gray); }
+  .ig-title { font-family: var(--font-hand); font-size: 36px; line-height: 1.05; margin-top: 10px; text-wrap: balance; }
+  .ig-open { margin-top: auto; padding-top: 14px; font-size: 16px; font-weight: 500; }
+  .ig-card:focus-visible { outline: 2px dashed var(--coral); outline-offset: 4px; }
 
   /* ---- AUDIO ---- */
   #audio {
@@ -1389,7 +1385,7 @@
     transition: transform 0.25s ease, background 0.2s, box-shadow 0.25s ease;
   }
   /* static end-state (what you get with Reduce Motion on); the shake plays on top otherwise */
-  .credit-card:hover, .video-card:hover, a.svc-card:hover {
+  .credit-card:hover, .video-card:hover, a.svc-card:hover, .ig-card:hover {
     transform: translate3d(-5px, -5px, 0) rotate(-0.5deg);
     box-shadow: 9px 9px 0 rgba(224, 122, 95, 0.4);
     animation: hoverShake 0.5s ease-out forwards;
@@ -1433,7 +1429,9 @@
     .yt-arrow { display: none; }
     .video-card { flex-basis: 180px; }
     .track-card { padding: 18px; gap: 16px; }
-    .ig-card { max-width: 100%; }
+    .ig-card { gap: 16px; padding: 14px; }
+    .ig-poster { flex-basis: 104px; height: 150px; }
+    .ig-title { font-size: 29px; }
     footer { padding: 0 20px 24px; }
   }
 
@@ -1700,6 +1698,7 @@ const SITE_DATA = {
       { id: "nAIqRseD1J8", title: "Reebok Sole Fury" },
       { id: "5GfJ9KWYCfI", title: "Policybazaar" }
     ],
+    // optional: cover: "file.jpg" puts a cover image on the card
     instagram: [
       { url: "https://www.instagram.com/p/DZxToZ_NebO/", brand: "Asian Paints",         title: "The Story Behind the Fastest Indian" },
       { url: "https://www.instagram.com/p/DTQDRFEiX_G/", brand: "Mahindra Lifespaces", title: "Mahindra Blossom" }
@@ -2119,12 +2118,14 @@ document.getElementById('samplesInner').innerHTML = `
   <div class="ig-block reveal">
     <div class="group-label">Instagram Highlights</div>
     <div class="ig-grid" id="igGrid">
-      ${ws.instagram.map(p => `<div class="ig-card">${sketch()}<blockquote class="instagram-media" data-instgrm-permalink="${p.url}" data-instgrm-version="14"><a class="ig-tile" href="${p.url}" target="_blank" rel="noopener">
-        <span class="ig-brand">${p.brand}</span>
-        <span class="ig-title">${p.title}</span>
-        <svg class="ig-play" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="30" cy="30" r="27" stroke-dasharray="4 3"/><path d="M24 18 L44 30 L24 42 Z"/></svg>
-        <span class="ig-open">${linkTitle('Watch on Instagram')}</span>
-      </a></blockquote></div>`).join('')}
+      ${ws.instagram.map(p => `<a class="ig-card" href="${p.url}" target="_blank" rel="noopener">${sketch()}
+        <span class="ig-poster"${p.cover ? ` style="background-image:url('${p.cover}');color:#FAF3E8"` : ''}><svg class="ig-play" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="30" cy="30" r="27" stroke-dasharray="4 3"/><path d="M24 18 L44 30 L24 42 Z"/></svg></span>
+        <span class="ig-info">
+          <span class="ig-brand">${p.brand}</span>
+          <span class="ig-title">${p.title}</span>
+          <span class="ig-open">${linkTitle('Watch on Instagram')}</span>
+        </span>
+      </a>`).join('')}
     </div>
   </div>
 `;
@@ -2246,7 +2247,7 @@ document.querySelectorAll('.contact-btn').forEach(a => a.insertAdjacentHTML('bef
   // [selector, narrowest an item may get, most items in a row]
   const ROWS = [
     ['.credits-grid', 330, 3], ['.ad-grid', 148, 9], ['.audio-cards-grid', 300, 5],
-    ['.more-grid', 280, 3], ['.services-grid', 235, 6], ['.contact-buttons', 250, 2],
+    ['.more-grid', 280, 3], ['.services-grid', 235, 6], ['.contact-buttons', 250, 2], ['.ig-grid', 310, 2],
   ];
   function balanceRows() {
     ROWS.forEach(([sel, min, most]) => document.querySelectorAll(sel).forEach(grid => {
@@ -3008,23 +3009,6 @@ document.querySelectorAll('.track-card').forEach(card => {
     setTimeout(finish, 150 + letters.length * 60 + 700);
   });
 })();
-
-  // ---------- Lazy-load Instagram embeds when scrolled near ----------
-  const igBlock = document.querySelector('.ig-block');
-  if (igBlock) {
-    const igObs = new IntersectionObserver((entries, obs) => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          const s = document.createElement('script');
-          s.src = 'https://www.instagram.com/embed.js';
-          s.async = true;
-          document.body.appendChild(s);
-          obs.unobserve(e.target);
-        }
-      });
-    }, { rootMargin: '200px' });
-    igObs.observe(igBlock);
-  }
 </script>
 
 </body>
