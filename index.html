@@ -2875,6 +2875,20 @@ function drawWaveform(canvas, peaks, progress) {
   }
 }
 
+function makePlaceholderPeaks(seed) {
+  // Deterministic placeholder based on a simple hash of the seed string,
+  // so each track gets its own consistent shape before the real data loads.
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = ((h << 5) - h + seed.charCodeAt(i)) | 0;
+  return Array.from({ length: BARS }, (_, i) => {
+    h = (h * 16807 + 1) & 0x7fffffff;
+    const r = (h & 0xffff) / 0xffff;
+    const pos = i / BARS;
+    const env = 0.3 + 0.7 * Math.sin(pos * Math.PI);
+    return (0.15 + r * 0.55) * env;
+  });
+}
+
 function initWaveform(card) {
   const audio   = card.querySelector('.bgm-audio');
   const wrap    = card.querySelector('.waveform-wrap');
@@ -2882,26 +2896,21 @@ function initWaveform(card) {
   const loading = wrap.querySelector('.wf-loading');
   if (!audio || !canvas) return;
 
-  let peaks = null;
-  let animId = null;
+  // Show a placeholder waveform instantly so bars appear without waiting
+  let peaks = makePlaceholderPeaks(audio.src || card.querySelector('.track-title')?.textContent || '');
+  if (loading) loading.remove();
+  drawWaveform(canvas, peaks, 0);
 
+  // Then decode the real audio in the background and swap in real peaks
   fetch(audio.src)
     .then(r => r.arrayBuffer())
     .then(buf => wfCtx.decodeAudioData(buf))
     .then(decoded => {
       peaks = extractPeaks(decoded);
-      if (loading) loading.remove();
       drawWaveform(canvas, peaks, 0);
     })
     .catch(() => {
-      // fallback: generate plausible peaks with natural envelope
-      peaks = Array.from({ length: BARS }, (_, i) => {
-        const pos = i / BARS;
-        const env = 0.3 + 0.7 * Math.sin(pos * Math.PI);
-        return (0.15 + Math.random() * 0.55) * env;
-      });
-      if (loading) loading.remove();
-      drawWaveform(canvas, peaks, 0);
+      // placeholder is already showing, nothing else needed
     });
 
   card._wfPeaks = () => peaks;
