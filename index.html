@@ -1695,8 +1695,8 @@ const SITE_DATA = {
     { name: "Score & BGM",        desc: "Full background score composition and production for film, web series, and documentary.", link: "#bgm-samples" },
     { name: "Song Production",    desc: "End-to-end production for OSTs, singles, and album tracks. Arrangement, mixing, and mastering through delivery.", link: "#artist-production" },
     { name: "Ad & Brand Music",   desc: "Music composition and production for advertising. <span class='nb'>Brief-first</span>, fast turnaround.", link: "#samples" },
-    { name: "Sound Design",       desc: "Custom sound design and Foley for film, series, games, and branded content.", link: "#contact" },
-    { name: "Vocal Production",   desc: "Recording direction, tuning, comping, and vocal arrangement for songs and sync.", link: "#contact" },
+    { name: "Sound Design",       desc: "Custom sound design and Foley for film, series, games, and branded content."  },
+    { name: "Vocal Production",   desc: "Recording direction, tuning, comping, and vocal arrangement for songs and sync."  },
     { name: "Acapella Mixing",    desc: "Mixing, editing, and mastering through <span class='nb'>Raag & Tonic</span> Productions.", link: "https://linktr.ee/raagtonicproductions" }
   ],
 
@@ -2053,11 +2053,17 @@ function buildMarquee() {
 buildMarquee();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(buildMarquee);
 let marqueeWidth = window.innerWidth;
-window.addEventListener('resize', () => {
-  if (window.innerWidth <= marqueeWidth) return; // only grows matter; extra width is harmless
-  marqueeWidth = window.innerWidth;
-  buildMarquee();
-}, { passive: true });
+(function() {
+  let marqueeTimer = null;
+  window.addEventListener('resize', () => {
+    if (window.innerWidth <= marqueeWidth) return;
+    clearTimeout(marqueeTimer);
+    marqueeTimer = setTimeout(() => {
+      marqueeWidth = window.innerWidth;
+      buildMarquee();
+    }, 150);
+  }, { passive: true });
+})();
 
 // ---------- Link indicator: the same mark on everything that opens a page ----------
 const linkMark = '<svg class="link-mark" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 16.8 C7 12.6, 11.4 8.6, 16.2 4"/><path d="M6.8 3.8 C10 3.2, 13.4 3.4, 16.6 3.4 C16.4 6.8, 16.8 10, 16 13.2"/></svg>';
@@ -2257,12 +2263,23 @@ document.getElementById('servicesGrid').innerHTML = d.services.map((s, i) => `
   </${s.link ? 'a' : 'div'}>
 `).join('');
 
-document.querySelectorAll('.ig-poster[data-cover]').forEach(el => {
-  if (!el.dataset.cover) return;
-  const img = new Image();
-  img.onload = () => { el.style.backgroundImage = `url("${el.dataset.cover}")`; el.style.color = '#FAF3E8'; el.classList.add('has-cover'); };
-  img.src = el.dataset.cover;
-});
+(function() {
+  const loadCover = el => {
+    if (!el.dataset.cover) return;
+    const img = new Image();
+    img.onload = () => { el.style.backgroundImage = `url("${el.dataset.cover}")`; el.style.color = '#FAF3E8'; el.classList.add('has-cover'); };
+    img.src = el.dataset.cover;
+  };
+  const posters = document.querySelectorAll('.ig-poster[data-cover]');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries, obs) => {
+      entries.forEach(e => { if (e.isIntersecting) { loadCover(e.target); obs.unobserve(e.target); } });
+    }, { rootMargin: '200px' });
+    posters.forEach(el => io.observe(el));
+  } else {
+    posters.forEach(loadCover);
+  }
+})();
 document.querySelectorAll('.contact-btn').forEach(a => a.insertAdjacentHTML('beforeend', linkMark));
 
 // ---------- Balanced rows: no lone item left on a last line ----------
@@ -2295,10 +2312,12 @@ document.querySelectorAll('.contact-btn').forEach(a => a.insertAdjacentHTML('bef
   }
   balanceRows();
   let width = window.innerWidth;
+  let balanceTimer = null;
   window.addEventListener('resize', () => {
     if (window.innerWidth === width) return;
     width = window.innerWidth;
-    balanceRows();
+    clearTimeout(balanceTimer);
+    balanceTimer = setTimeout(balanceRows, 150);
   }, { passive: true });
 })();
 
@@ -2590,15 +2609,23 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 // ---------- Active nav scrollspy ----------
 const navLinks = document.querySelectorAll('.nav-links a');
 const sections = document.querySelectorAll('section[id]');
-window.addEventListener('scroll', () => {
-  let current = '';
-  sections.forEach(s => {
-    if (window.scrollY >= s.offsetTop - 80) current = s.id;
-  });
-  navLinks.forEach(a => {
-    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
-  });
-}, { passive: true });
+(function() {
+  let spyTicking = false;
+  window.addEventListener('scroll', () => {
+    if (spyTicking) return;
+    spyTicking = true;
+    requestAnimationFrame(() => {
+      let current = '';
+      sections.forEach(s => {
+        if (window.scrollY >= s.offsetTop - 80) current = s.id;
+      });
+      navLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+      spyTicking = false;
+    });
+  }, { passive: true });
+})();
 
 // ---------- Contact form (Formspree) ----------
 const form = document.querySelector('.contact-form');
@@ -2690,16 +2717,26 @@ if (sessionCard && eqBars.length) {
 // ---------- Parallax on hero name ----------
 const heroName = document.getElementById('heroName');
 const heroSection = document.getElementById('hero');
-window.addEventListener('scroll', () => {
-  if (!heroName || !heroSection) return;
-  const heroBottom = heroSection.offsetTop + heroSection.offsetHeight;
-  const scrollY = window.scrollY;
-  if (scrollY > heroBottom) return;
-  const first = heroName.querySelector('.hero-first');
-  const second = heroName.querySelector('.hero-last');
-  if (first) first.style.transform = `translateY(${scrollY * 0.06}px)`;
-  if (second) second.style.transform = `translateY(${scrollY * 0.12}px)`;
-}, { passive: true });
+(function() {
+  let heroTicking = false;
+  window.addEventListener('scroll', () => {
+    if (heroTicking) return;
+    heroTicking = true;
+    requestAnimationFrame(() => {
+      if (heroName && heroSection) {
+        const heroBottom = heroSection.offsetTop + heroSection.offsetHeight;
+        const scrollY = window.scrollY;
+        if (scrollY <= heroBottom) {
+          const first = heroName.querySelector('.hero-first');
+          const second = heroName.querySelector('.hero-last');
+          if (first) first.style.transform = `translateY(${scrollY * 0.06}px)`;
+          if (second) second.style.transform = `translateY(${scrollY * 0.12}px)`;
+        }
+      }
+      heroTicking = false;
+    });
+  }, { passive: true });
+})();
 
 // ---------- YouTube carousel: arrows, edge fades, hover-zone auto-scroll ----------
 const ytGrid = document.getElementById('ytGrid');
