@@ -2286,22 +2286,27 @@ document.querySelectorAll('.contact-btn').forEach(a => a.insertAdjacentHTML('bef
 (function() {
   // [selector, narrowest an item may get, most items in a row]
   const rowRules = () => [
-    ['.credits-grid', 330, 3], ['.ad-grid', window.innerWidth <= 600 ? 150 : 225, 5], ['.audio-cards-grid', 300, 5],
+    ['.credits-grid', 330, 3], ['.ad-grid', window.innerWidth <= 600 ? 150 : 225, 5], ['.audio-cards-grid', 300, 5, true],
     ['.more-grid', 280, 3], ['.services-grid', 235, 6], ['.contact-buttons', 250, 2], ['.ig-grid', 310, 2],
   ];
   function balanceRows() {
-    rowRules().forEach(([sel, min, most]) => document.querySelectorAll(sel).forEach(grid => {
+    rowRules().forEach(([sel, min, most, uniform]) => document.querySelectorAll(sel).forEach(grid => {
       const items = [...grid.children], n = items.length;
       if (!n) return;
       grid.classList.add('balanced');
       const width = grid.clientWidth || grid.parentElement.clientWidth;
       const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
       const fit = Math.max(1, Math.min(most, Math.floor((width + gap) / (min + gap))));
-      const rows = Math.ceil(n / fit);
-      let i = 0;
-      for (let r = 0; r < rows; r++) {
-        const k = Math.ceil((n - i) / (rows - r)); // fuller rows first
-        for (let j = 0; j < k; j++, i++) items[i].style.setProperty('--cell', `calc((100% - ${gap * (k - 1)}px) / ${k} - 0.02px)`);
+      if (uniform) {
+        // Every card gets the same width, last row left-aligned
+        for (let i = 0; i < n; i++) items[i].style.setProperty('--cell', `calc((100% - ${gap * (fit - 1)}px) / ${fit} - 0.02px)`);
+      } else {
+        const rows = Math.ceil(n / fit);
+        let i = 0;
+        for (let r = 0; r < rows; r++) {
+          const k = Math.ceil((n - i) / (rows - r)); // fuller rows first
+          for (let j = 0; j < k; j++, i++) items[i].style.setProperty('--cell', `calc((100% - ${gap * (k - 1)}px) / ${k} - 0.02px)`);
+        }
       }
     }));
     // waveforms are painted to fit their card, so repaint at the new width
